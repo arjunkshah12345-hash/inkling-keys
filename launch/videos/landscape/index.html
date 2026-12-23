@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #ffffff; --ink: #000; --ink2: #5d5d5d; --bad: #d93a2f; --lime: #b6f36a; --font-display: "Inter"; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); letter-spacing: -0.02em; background: var(--ground); overflow: hidden; }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .w { display: inline-block; }
+      .x { color: var(--bad); }
+      .grain { position: absolute; inset: 0; opacity: .32; mix-blend-mode: overlay; pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      .g-blue { background: linear-gradient(150deg, #2f49d1 0%, #3f7fe4 55%, #cfe0f4 100%); }
+      .g-purple { background: repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 3px, transparent 3px 18px), linear-gradient(160deg, #4b3bb5, #6c5fd6); }
+      .g-lilac { background: linear-gradient(170deg, #f1d3ec 0%, #c79be4 50%, #a77de0 100%); }
+      .g-teal { background: linear-gradient(170deg, #dff5f8 0%, #46c2d2 50%, #1aa3b8 100%); }
+      .g-grey { background: linear-gradient(160deg, #7f90ab, #b9c6d8); }
+
+      /* 1 hook */
+      #hook { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 124px; font-weight: 500; line-height: 1.04; letter-spacing: -0.04em; }
+      #hook .line { display: block; }
+
+      /* 2 hands world */
+      #flood { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 20px; overflow: hidden; }
+      #handsvg { position: absolute; left: 360px; top: 40px; width: 1200px; height: 800px; }
+      #cap2 { position: absolute; left: 120px; top: 100px; color: #fff; font-size: 54px; font-weight: 500; letter-spacing: -0.03em; }
+      #composer { position: absolute; left: 360px; right: 360px; top: 830px; height: 120px; background: #fff; border-radius: 60px; display: flex; align-items: center; padding: 0 30px 0 52px; box-shadow: 0 20px 60px rgba(0,0,40,.25); }
+      #cmp-text { flex: 1; font-size: 50px; font-weight: 400; letter-spacing: -0.02em; white-space: nowrap; }
+      #cmp-send { width: 68px; height: 68px; border-radius: 50%; background: #000; display: grid; place-items: center; }
+      #cmp-lab { position: absolute; left: 400px; top: 780px; color: rgba(255,255,255,.85); font-size: 28px; font-weight: 500; }
+
+      /* 3 decode */
+      #dec-lab { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 40px; color: var(--ink2); font-weight: 500; }
+      #dec-text { position: absolute; left: 0; right: 0; top: 410px; text-align: center; font-size: 120px; font-weight: 500; letter-spacing: -0.04em; white-space: nowrap; }
+      #dec-ok { position: absolute; left: 50%; top: 640px; transform: translateX(-50%); }
+      .pill { display: inline-flex; align-items: center; gap: 14px; height: 80px; padding: 0 40px; border-radius: 80px; font-size: 34px; font-weight: 500; background: rgba(0,0,0,.05); white-space: nowrap; }
+      .pill.ok { background: #e3f4ea; color: #0f6b40; }
+      .pill.dark { background: #000; color: #fff; }
+
+      /* 4 carousel */
+      #strip { position: absolute; left: 0; top: 190px; height: 700px; display: flex; gap: 60px; padding-left: 410px; }
+      .card { position: relative; flex: none; width: 1100px; height: 700px; border-radius: 10px; overflow: hidden; color: #fff; }
+      .card .raw { position: absolute; left: 80px; right: 80px; top: 90px; font-size: 40px; color: rgba(255,255,255,.78); }
+      .card .out { position: absolute; left: 80px; right: 80px; top: 260px; font-size: 76px; font-weight: 500; line-height: 1.08; letter-spacing: -0.035em; }
+      .card .tag { position: absolute; left: 80px; bottom: 70px; font-size: 28px; font-weight: 500; }
+      #car-lab { position: absolute; left: 0; right: 0; top: 920px; text-align: center; font-size: 34px; color: var(--ink2); font-weight: 500; }
+
+      /* 5 numbers */
+      .numwrap { position: absolute; left: 0; right: 0; top: 250px; text-align: center; }
+      .num { font-size: 380px; font-weight: 500; letter-spacing: -0.065em; line-height: .9; font-variant-numeric: tabular-nums; }
+      .numlab { font-size: 58px; font-weight: 500; margin-top: 34px; letter-spacing: -0.03em; }
+      #num-foot { position: absolute; left: 0; right: 0; top: 930px; text-align: center; font-size: 30px; color: var(--ink2); }
+
+      /* 6 pipeline */
+      #pipe { position: absolute; left: 150px; right: 150px; top: 260px; display: flex; gap: 60px; }
+      .stage { position: relative; flex: 1; }
+      .stage .art { height: 360px; border-radius: 10px; overflow: hidden; position: relative; }
+      .stage .art .big { position: absolute; left: 40px; bottom: 30px; color: #fff; font-size: 96px; font-weight: 500; letter-spacing: -0.05em; }
+      .stage h3 { font-size: 46px; font-weight: 500; letter-spacing: -0.03em; margin-top: 30px; }
+      .stage p { font-size: 30px; color: var(--ink2); margin-top: 10px; letter-spacing: -0.01em; }
+      #pipe-foot { position: absolute; left: 0; right: 0; top: 880px; text-align: center; }
+      #pipe-foot .pill { margin: 0 8px; }
+
+      /* 7 statement */
+      #stmt { position: absolute; left: 0; right: 0; top: 360px; text-align: center; font-size: 120px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
+      #stmt-sub { position: absolute; left: 0; right: 0; top: 660px; text-align: center; font-size: 40px; color: var(--ink2); }
+
+      /* 8 end */
+      #end { position: absolute; left: 0; right: 0; top: 250px; text-align: center; }
+      #e-mark { width: 170px; height: 170px; }
+      #e-word { font-size: 140px; font-weight: 600; letter-spacing: -0.05em; margin-top: 30px; }
+      #e-line { font-size: 44px; color: var(--ink2); margin-top: 16px; }
+      #e-cta { margin-top: 54px; }
+      #e-url { font-size: 30px; color: var(--ink2); margin-top: 26px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+
+      <section id="s1" class="scene clip" data-start="0" data-duration="2.4" data-track-index="1" data-track-kind="graphics">
+        <div id="hook"><span class="line"><span class="w hw">What</span> <span class="w hw">if</span> <span class="w hw">your</span> <span class="w hw">hands</span></span><span class="line"><span class="w hw">gave</span> <span class="w hw">away</span> <span class="w hw">everything</span></span><span class="line"><span class="w hw">you</span> <span class="w hw" id="h-typed">typed?</span></span></div>
+      </section>
+
+      <section id="s2" class="scene clip" data-start="1.95" data-duration="4.3" data-track-index="2" data-track-kind="graphics">
+        <div id="flood" class="g-blue"><div class="grain"></div></div>
+        <div id="cap2">The camera sees only your hands.</div>
+        <svg id="handsvg" viewBox="0 0 1200 800"></svg>
+        <div id="cmp-lab">What it guesses, press by press</div>
+        <div id="composer"><div id="cmp-text"></div><div id="cmp-send"><svg width="30" height="30" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></div></div>
+      </section>
+
+      <section id="s3" class="scene clip" data-start="6.0" data-duration="4.1" data-track-index="1" data-track-kind="graphics">
+        <div id="dec-lab">Then English fixes it.</div>
+        <div id="dec-text" data-layout-allow-occlusion data-layout-allow-overlap></div>
+        <div id="dec-ok" class="pill ok">✓ Exact match</div>
+      </section>
+
+      <section id="s4" class="scene clip" data-start="10.0" data-duration="4.1" data-track-index="1" data-track-kind="graphics">
+        <div id="strip">
+          <div class="card g-purple"><div class="grain"></div><div class="raw">i sill alaahs re,enber it, dear heart.</div><div class="out">i will always remember it, dear heart.</div><div class="tag">Exact match</div></div>
+          <div class="card g-teal"><div class="grain"></div><div class="raw">lottym seecing that she movrd as theh novedp</div><div class="out">lorry, seeing that she moved as they moved.</div><div class="tag">Exact match</div></div>
+          <div class="card g-lilac"><div class="grain"></div><div class="raw">itps a titht to tet badu ataih.</div><div class="out">it's a fight to get back again.</div><div class="tag">Exact match</div></div>
+          <div class="card g-blue"><div class="grain"></div><div class="raw">now that a petitiioh sas ptesentee ti the iint and aueen.</div><div class="out">know that a petition was presented to the king and queen.</div><div class="tag">Exact match</div></div>
+        </div>
+        <div id="car-lab">Real outputs on a book none of the models ever saw</div>
+      </section>
+
+      <section id="s5" class="scene clip" data-start="14.0" data-duration="5.1" data-track-index="1" data-track-kind="graphics">
+        <div class="numwrap" id="n1"><div class="num"><span id="n1v">0</span>%</div><div class="numlab">of letters recovered</div></div>
+        <div class="numwrap" id="n2"><div class="num">39%</div><div class="numlab">of sentences exactly right</div></div>
+        <div class="numwrap" id="n3"><div class="num">5.4×</div><div class="numlab">fewer errors than per-press guessing</div></div>
+        <div id="num-foot">300 test sentences · <i>A Tale of Two Cities</i> · simulated hand tracking</div>
+      </section>
+
+      <section id="s6" class="scene clip" data-start="19.0" data-duration="4.1" data-track-index="1" data-track-kind="graphics">
+        <div id="pipe">
+          <div class="stage"><div class="art g-blue"><div class="grain"></div><div class="big">21 pts</div></div><h3>Track the hands</h3><p>Finger, fingertip position, timing.</p></div>
+          <div class="stage"><div class="art g-purple"><div class="grain"></div><div class="big">96%</div></div><h3>Read presses in context</h3><p>A small transformer, whole sentence at once.</p></div>
+          <div class="stage"><div class="art g-teal"><div class="grain"></div><div class="big">CPU</div></div><h3>Let English decide</h3><p>Beam search with a language model.</p></div>
+        </div>
+        <div id="pipe-foot"><span class="pill" id="pf1">Trained on free Kaggle GPUs</span><span class="pill" id="pf2">Decodes on a laptop</span><span class="pill" id="pf3">Open source</span></div>
+      </section>
+
+      <section id="s7" class="scene clip" data-start="23.0" data-duration="3.1" data-track-index="1" data-track-kind="graphics">
+        <div id="stmt"><span class="w sw">Hiding</span> <span class="w sw">the</span> <span class="w sw">keyboard</span><br><span class="w sw">isn’t</span> <span class="w sw">enough.</span></div>
+        <div id="stmt-sub">Your hands are on camera in every call, stream and screen recording.</div>
+      </section>
+
+      <section id="s8" class="scene clip" data-start="26.0" data-duration="4.0" data-track-index="1" data-track-kind="graphics">
+        <div id="end">
+          <svg id="e-mark" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3.2" fill="none" stroke="#000" stroke-width="1.5"/><circle class="ed" cx="8" cy="12" r="1.4"/><circle class="ed" cx="12" cy="12" r="1.4"/><circle class="ed" cx="16" cy="12" r="1.4"/></svg>
+          <div id="e-word">Inkling Keys</div>
+          <div id="e-line">Reading typed text from hand motion alone.</div>
+          <div class="pill dark" id="e-cta">Read the paper ↗</div>
+          <div id="e-url">arjunkshah12345-hash.github.io/inkling-keys</div>
+        </div>
+      </section>
+
+      <audio id="bgm" class="clip" src="assets/music/bgm_0.mp3" data-start="0" data-duration="29.6" data-media-start="0.275" data-volume="1.3" data-fade-out="1.6" data-track-index="9"></audio>
+      <audio id="sfx-rise1" class="clip" src="assets/sfx/riser.mp3" data-start="0.2" data-duration="1.8" data-media-start="8.2" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="sfx-flood" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="1.75" data-duration="2.2" data-volume="0.7" data-track-index="12"></audio>
+      <audio id="sfx-type1" class="clip" src="assets/sfx/typing.mp3" data-start="3.2" data-volume="0.55" data-track-index="13"></audio>
+      <audio id="sfx-type2" class="clip" src="assets/sfx/typing.mp3" data-start="4.7" data-volume="0.5" data-track-index="14"></audio>
+      <audio id="sfx-whip1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="5.8" data-volume="0.8" data-track-index="15"></audio>
+      <audio id="sfx-type3" class="clip" src="assets/sfx/typing.mp3" data-start="7.0" data-volume="0.35" data-track-index="16"></audio>
+      <audio id="sfx-pop1" class="clip" src="assets/sfx/pop.mp3" data-start="8.49" data-volume="0.8" data-track-index="17"></audio>
+      <audio id="sfx-car0" class="clip" src="assets/sfx/whoosh.mp3" data-start="9.85" data-volume="0.7" data-track-index="18"></audio>
+      <audio id="sfx-car1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="10.8" data-volume="0.6" data-track-index="19"></audio>
+      <audio id="sfx-car2" class="clip" src="assets/sfx/whoosh.mp3" data-start="11.8" data-volume="0.6" data-track-index="20"></audio>
+      <audio id="sfx-car3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="12.8" data-volume="0.6" data-track-index="21"></audio>
+      <audio id="sfx-rise2" class="clip" src="assets/sfx/riser.mp3" data-start="10.4" data-duration="3.6" data-media-start="6.4" data-volume="0.45" data-track-index="22"></audio>
+      <audio id="sfx-imp1" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="14.0" data-volume="0.9" data-track-index="23"></audio>
+      <audio id="sfx-pop2" class="clip" src="assets/sfx/pop.mp3" data-start="16.0" data-volume="0.7" data-track-index="24"></audio>
+      <audio id="sfx-pop3" class="clip" src="assets/sfx/pop.mp3" data-start="18.0" data-volume="0.7" data-track-index="25"></audio>
+      <audio id="sfx-clk0" class="clip" src="assets/sfx/click-soft.mp3" data-start="19.0" data-volume="0.7" data-track-index="26"></audio>
+      <audio id="sfx-clk1" class="clip" src="assets/sfx/click-soft.mp3" data-start="19.5" data-volume="0.7" data-track-index="27"></audio>
+      <audio id="sfx-clk2" class="clip" src="assets/sfx/click-soft.mp3" data-start="20.0" data-volume="0.7" data-track-index="28"></audio>
+      <audio id="sfx-spark" class="clip" src="assets/sfx/sparkle.mp3" data-start="21.0" data-volume="0.45" data-track-index="29"></audio>
+      <audio id="sfx-whip2" class="clip" src="assets/sfx/whoosh.mp3" data-start="22.7" data-volume="0.6" data-track-index="30"></audio>
+      <audio id="sfx-key0" class="clip" src="assets/sfx/key-press.mp3" data-start="23.15" data-volume="0.5" data-track-index="31"></audio>
+      <audio id="sfx-key1" class="clip" src="assets/sfx/key-press.mp3" data-start="23.37" data-volume="0.5" data-track-index="32"></audio>
+      <audio id="sfx-key2" class="clip" src="assets/sfx/key-press.mp3" data-start="23.59" data-volume="0.5" data-track-index="33"></audio>
+      <audio id="sfx-key3" class="clip" src="assets/sfx/key-press.mp3" data-start="23.81" data-volume="0.5" data-track-index="34"></audio>
+      <audio id="sfx-key4" class="clip" src="assets/sfx/key-press.mp3" data-start="24.03" data-volume="0.5" data-track-index="35"></audio>
+      <audio id="sfx-rise3" class="clip" src="assets/sfx/riser.mp3" data-start="23.6" data-duration="2.4" data-media-start="7.6" data-volume="0.4" data-track-index="36"></audio>
+      <audio id="sfx-imp2" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="26.0" data-volume="0.9" data-track-index="37"></audio>
+      <audio id="sfx-clk3" class="clip" src="assets/sfx/click-soft.mp3" data-start="27.2" data-volume="0.8" data-track-index="38"></audio>
+    </div>
+
+    <script>
+      const hash = (a, b) => { let h = 2166136261 ^ a; h = Math.imul(h ^ b, 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+      const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      const TRUTH = "sustain yourself without that.", RAW = "sustain houtselit sithout that.";
+      function marks(a, b) { const n = a.length, m = b.length, D = [...Array(n + 1)].map(() => new Uint16Array(m + 1));
+        for (let i = 0; i <= n; i++) D[i][0] = i; for (let j = 0; j <= m; j++) D[0][j] = j;
+        for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        const bad = new Array(n).fill(false); let i = n, j = m;
+        while (i > 0 && j > 0) { if (D[i][j] === D[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)) { if (a[i-1] !== b[j-1]) bad[i-1] = true; i--; j--; } else if (D[i][j] === D[i-1][j] + 1) { bad[i-1] = true; i--; } else j--; }
+        while (i > 0) { bad[i-1] = true; i--; } return bad; }
+      const RAWBAD = marks(RAW, TRUTH);
+      const BEAT = 0.5; // 120 bpm
+
+      // hand skeleton geometry
+      const FING = [{ b: [.31, -.70], a: .20, l: [.28, .18, .16] }, { b: [.13, -.80], a: .08, l: [.37, .23, .18] }, { b: [-.07, -.84], a: -.02, l: [.40, .25, .19] }, { b: [-.27, -.78], a: -.12, l: [.36, .22, .18] }, { b: [-.30, -.22], a: -.95, l: [.30, .25, .21] }];
+      let sv = "";
+      for (let i = 0; i < 60; i++) { const a = Math.PI * (1.06 + .5 * i / 59), x = 600 + Math.cos(a) * 820 + 380, y = 1120 + Math.sin(a) * 820; sv += `<circle class="arc" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#b6f36a"/>`; }
+      [0, 1].forEach(h => {
+        const mir = h === 0 ? -1 : 1, cx = 600 + mir * 250, cy = 720, S = 340, P = (x, y) => [cx + mir * x * S, cy + y * S];
+        const fs = FING.map((F, fi) => { let [x, y] = F.b, ang = F.a; const pts = [P(x, y)]; F.l.forEach((L, k) => { const len = L * (1 - .45 * (.22 + k * .2)); x += Math.sin(ang) * len; y -= Math.cos(ang) * len; pts.push(P(x, y)); if (fi === 4) ang -= .12; }); return pts; });
+        const w = P(0, 0); let d = "";
+        [fs[4][0], fs[3][0], fs[0][0]].forEach(p => d += `M${w[0]} ${w[1]}L${p[0]} ${p[1]}`);
+        d += `M${fs[3][0][0]} ${fs[3][0][1]}` + [2, 1, 0].map(i => `L${fs[i][0][0]} ${fs[i][0][1]}`).join("");
+        fs.forEach(f => d += `M${f[0][0]} ${f[0][1]}` + f.slice(1).map(p => `L${p[0]} ${p[1]}`).join(""));
+        sv += `<path class="bone" d="${d}" stroke="rgba(255,255,255,.8)" stroke-width="3" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+        sv += `<circle class="jt" cx="${w[0]}" cy="${w[1]}" r="8" fill="#fff"/>`;
+        fs.forEach((f, i) => { f.slice(0, 3).forEach(p => sv += `<circle class="jt" cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff"/>`);
+          const t = f[3]; sv += `<circle id="r${h}${i}" cx="${t[0]}" cy="${t[1]}" r="14" fill="none" stroke="#fff" stroke-width="3" opacity="0"/><circle class="jt" id="t${h}${i}" cx="${t[0]}" cy="${t[1]}" r="12" fill="#fff"/>`; });
+      });
+      document.getElementById("handsvg").innerHTML = sv;
+      const KEY = {}; [["qaz", 0, 0], ["wsx", 0, 1], ["edc", 0, 2], ["rfvtgb", 0, 3], ["yhnujm", 1, 3], ["ik,", 1, 2], ["ol.", 1, 1], ["p;'", 1, 0]].forEach(([s, h, f]) => [...s].forEach(c => KEY[c] = `${h}${f}`));
+
+      const tl = gsap.timeline({ paused: true });
+      const blurIn = (sel, t, d = .16) => tl.fromTo(sel, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power4.out" }, t);
+
+      // 1. hook: words blur in on 8ths, "typed?" lands on the downbeat
+      tl.fromTo("#s1 .hw", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: .13, stagger: .12, ease: "power3.out" }, 0);
+      tl.set("#s1 .hw:first-child", { opacity: 1, filter: "blur(0px)" }, 0);
+      tl.fromTo("#h-typed", { color: "#000" }, { color: "#2f49d1", duration: .2 }, 1.3);
+
+      // 2. the "?" becomes the world: a blue tile floods the frame
+      tl.fromTo("#flood", { scale: 1, borderRadius: 20 }, { scale: 60, borderRadius: 0, duration: .65, ease: "power2.inOut" }, 1.95);
+      tl.to("#hook", { scale: 1.25, opacity: 0, filter: "blur(16px)", duration: .4, ease: "power3.in" }, 1.95);
+      blurIn("#cap2", 2.55);
+      tl.fromTo("#s2 .bone", { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: .6, ease: "power2.inOut" }, 2.45);
+      tl.fromTo("#s2 .jt", { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .3, stagger: .01, ease: "back.out(2.5)" }, 2.6);
+      tl.fromTo("#s2 .arc", { opacity: 0 }, { opacity: .9, duration: .2, stagger: .008 }, 2.7);
+      tl.fromTo("#composer", { y: 160, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "expo.out" }, 2.9);
+      blurIn("#cmp-lab", 3.05);
+      // type the guess, one press per 16th, fingertips flash on their key
+      const T0 = 3.2, STEP = 0.09;
+      [...RAW].forEach((c, k) => {
+        const t = T0 + k * STEP, id = c === " " ? "14" : KEY[c];
+        if (id) {
+          tl.fromTo(`#t${id}`, { attr: { fill: "#b6f36a", r: 19 } }, { attr: { fill: "#ffffff", r: 12 }, duration: .28, ease: "power2.out", immediateRender: false }, t);
+          tl.fromTo(`#r${id}`, { attr: { r: 14 }, opacity: .9 }, { attr: { r: 56 }, opacity: 0, duration: .4, ease: "power2.out", immediateRender: false }, t);
+        }
+      });
+      const pT = { n: 0 };
+      tl.fromTo(pT, { n: 0 }, { n: RAW.length, duration: RAW.length * STEP, ease: "none", onUpdate: () => {
+        const n = Math.floor(pT.n + 1e-6); document.getElementById("cmp-text").innerHTML = [...RAW.slice(0, n)].map((c, i) => RAWBAD[i] ? `<span class="x">${esc(c)}</span>` : esc(c)).join("") + '<span style="opacity:.3">|</span>';
+      } }, T0);
+      // camera punch-in on the composer as it fills
+      tl.fromTo("#composer", { scale: 1 }, { scale: 1.08, duration: .5, ease: "power2.inOut" }, 5.45);
+      // 3. whip to decode: composer line carries across
+      tl.to("#s2", { xPercent: -30, opacity: 0, filter: "blur(14px)", duration: .3, ease: "power3.in" }, 5.95);
+      tl.fromTo("#dec-text", { xPercent: 40, filter: "blur(14px)" }, { xPercent: 0, filter: "blur(0px)", duration: .35, ease: "expo.out" }, 6.0);
+      blurIn("#dec-lab", 6.3);
+      const G = "abcdefghijklmnopqrstuvwxyz", pD = { p: 0 };
+      const RAWHTML = [...RAW].map((c, i) => RAWBAD[i] ? `<span class="x">${esc(c)}</span>` : esc(c)).join("");
+      const paintDec = p => { if (p <= 0.001) { document.getElementById("dec-text").innerHTML = RAWHTML; return; } let o = ""; for (let i = 0; i < TRUTH.length; i++) {
+        const at = .12 + .62 * (i / TRUTH.length) + hash(i, 7) * .2;
+        if (p >= at) o += esc(TRUTH[i]);
+        else if (p >= at - .2 && TRUTH[i] !== " ") o += `<span class="x">${G[Math.floor(hash(i, Math.floor(p * 40)) * 26)]}</span>`;
+        else if (TRUTH[i] !== " " && hash(i, 3) < .3) o += `<span class="x">${G[Math.floor(hash(i, 11) * 26)]}</span>`;
+        else o += esc(TRUTH[i]);
+      } document.getElementById("dec-text").innerHTML = o; };
+      paintDec(0);
+      tl.fromTo(pD, { p: 0 }, { p: 1, duration: 1.4, ease: "none", onUpdate: () => paintDec(pD.p) }, 7.0);
+      tl.fromTo("#dec-ok", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .45, ease: "back.out(2.4)" }, 8.5);
+      tl.fromTo("#dec-text", { scale: 1 }, { scale: 1.04, duration: .12, yoyo: true, repeat: 1, ease: "power2.out" }, 8.5);
+      tl.to("#s3 > *", { y: -80, opacity: 0, filter: "blur(12px)", duration: .25, stagger: .03, ease: "power3.in" }, 9.7);
+
+      // 4. carousel: a strip pans card to card on each bar, with motion blur
+      tl.fromTo("#strip", { x: 1920 }, { x: 0, duration: .55, ease: "expo.out" }, 10.0);
+      [1, 2, 3].forEach(k => {
+        const t = 10.0 + k * 1.0;
+        tl.to("#strip", { x: -1160 * k, duration: .45, ease: "power3.inOut" }, t - .05);
+        tl.fromTo("#strip", { filter: "blur(0px)" }, { filter: "blur(10px)", duration: .2, yoyo: true, repeat: 1, ease: "power2.in" }, t - .05);
+      });
+      tl.fromTo("#strip .out", { opacity: .15 }, { opacity: 1, duration: .25, stagger: 1.0 }, 10.3);
+      blurIn("#car-lab", 10.4, .2);
+      tl.to("#strip", { scale: .8, opacity: 0, filter: "blur(16px)", duration: .3, ease: "power3.in" }, 13.75);
+      tl.to("#car-lab", { opacity: 0, duration: .15 }, 13.75);
+
+      // 5. numbers on the impact
+      tl.fromTo("#n1", { scale: 1.3, opacity: 0, filter: "blur(20px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: .45, ease: "expo.out" }, 14.0);
+      const pN = { v: 0 };
+      tl.fromTo(pN, { v: 0 }, { v: 96.4, duration: 1.1, ease: "expo.out", onUpdate: () => document.getElementById("n1v").textContent = pN.v.toFixed(1) }, 14.0);
+      blurIn("#num-foot", 14.5, .2);
+      tl.to("#n1", { yPercent: -18, opacity: 0, filter: "blur(14px)", duration: .22, ease: "power3.in" }, 15.8);
+      tl.fromTo("#n2", { yPercent: 18, opacity: 0, filter: "blur(14px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: .35, ease: "expo.out" }, 16.0);
+      tl.to("#n2", { yPercent: -18, opacity: 0, filter: "blur(14px)", duration: .22, ease: "power3.in" }, 17.8);
+      tl.fromTo("#n3", { yPercent: 18, opacity: 0, filter: "blur(14px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: .35, ease: "expo.out" }, 18.0);
+      tl.to("#n3, #num-foot", { opacity: 0, scale: .92, filter: "blur(10px)", duration: .22, ease: "power3.in" }, 18.8);
+
+      // 6. pipeline: three stages land on beats, pills on 8ths
+      tl.fromTo("#pipe .stage", { y: 120, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .5, stagger: .5, ease: "expo.out" }, 19.0);
+      tl.fromTo("#pipe .art .big", { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .4, stagger: .5, ease: "expo.out" }, 19.2);
+      tl.fromTo("#pipe-foot .pill", { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, stagger: .25, ease: "back.out(2)" }, 21.0);
+      tl.to("#s6 #pipe, #s6 #pipe-foot", { y: -60, opacity: 0, filter: "blur(12px)", duration: .25, ease: "power3.in" }, 22.75);
+
+      // 7. statement: words go from light grey to ink on 8ths
+      tl.fromTo("#s7 .sw", { color: "#d6d6d6" }, { color: "#000000", duration: .1, stagger: .22, ease: "none" }, 23.15);
+      blurIn("#stmt-sub", 24.4, .2);
+      tl.to("#stmt, #stmt-sub", { opacity: 0, filter: "blur(12px)", duration: .22, ease: "power3.in" }, 25.75);
+
+      // 8. end card on the impact
+      tl.fromTo("#e-mark", { scale: .2, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: 0, duration: .7, ease: "elastic.out(1, 0.7)" }, 26.0);
+      tl.fromTo("#e-mark .ed", { opacity: 0 }, { opacity: 1, duration: .06, stagger: .12 }, 26.25);
+      tl.fromTo("#e-word", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: .55, ease: "power3.out" }, 26.5);
+      blurIn("#e-line", 27.0, .2);
+      tl.fromTo("#e-cta", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: "back.out(1.8)" }, 27.2);
+      blurIn("#e-url", 27.5, .2);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
