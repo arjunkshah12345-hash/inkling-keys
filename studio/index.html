@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkling Keys Studio</title>
+<style>
+  :root {
+    --bg: #0d0e10; --panel: #15171a; --panel2: #1b1e22; --line: #262a30; --text: #e8e6e1; --mute: #8b8f96;
+    --hands: #f0b45a; --ink: #5fd0c0; --bad: #e86a5f; --left: #f0b45a; --right: #7aa7ff;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+  header h1 span { color: var(--mute); font-weight: 400; }
+  .pills { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--panel2); color: var(--mute); border: 1px solid var(--line); }
+  .pill.ok { color: var(--ink); border-color: #2c4c47; } .pill.warn { color: var(--hands); border-color: #4d3c22; } .pill.bad { color: var(--bad); border-color: #4d2a27; }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: 18px; padding: 18px 22px; }
+  .stage { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+  .stage video { opacity: .85; }
+  .stage .hint { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); text-align: center; padding: 30px; }
+  .stage .rec { position: absolute; top: 12px; left: 12px; font-size: 12px; padding: 3px 9px; border-radius: 6px; background: rgba(232,106,95,.9); color: #fff; display: none; }
+  .stage.recording .rec { display: block; }
+  .controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; color: var(--mute); font-size: 12.5px; flex-wrap: wrap; }
+  select, button, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
+  button { cursor: pointer; } button:hover { border-color: #3a3f47; } button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--ink); color: #062520; border-color: var(--ink); font-weight: 600; }
+  .live { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 76px; }
+  .live .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin-bottom: 6px; }
+  .stream { font: 20px/1.4 var(--mono); color: var(--hands); word-break: break-all; min-height: 28px; }
+  .stream .c { display: inline; white-space: pre; }
+  aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+  .tabs button { background: none; border: none; color: var(--mute); padding: 6px 10px; border-radius: 6px; }
+  .tabs button.on { background: var(--panel2); color: var(--text); }
+  .step { display: none; } .step.on { display: block; }
+  .target { font: 19px/1.45 var(--mono); padding: 12px 14px; background: var(--panel2); border-radius: 8px; margin: 10px 0; }
+  .target .done { color: var(--mute); } .target .cur { border-bottom: 2px solid var(--ink); }
+  .typebox { width: 100%; font: 17px var(--mono) !important; padding: 11px 12px !important; }
+  .muted { color: var(--mute); font-size: 12.5px; }
+  .diag { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+  .diag div { background: var(--panel2); border-radius: 7px; padding: 8px 10px; }
+  .diag b { display: block; font-size: 17px; font-weight: 600; }
+  .diag span { font-size: 11.5px; color: var(--mute); }
+  .warnbox { grid-column: 1 / -1; background: #2a1f14 !important; border: 1px solid #4d3c22; color: #f0d2a4; font-size: 13px; line-height: 1.5; padding: 10px 12px !important; }
+  .seg { display: inline-flex; background: var(--panel2); border-radius: 8px; padding: 3px; border: 1px solid var(--line); }
+  .seg button { border: none; background: none; padding: 4px 10px; color: var(--mute); }
+  .seg button.on { background: var(--bg); color: var(--text); }
+  .takes { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; }
+  .take { background: var(--panel2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .take .row { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: baseline; padding: 2px 0; }
+  .take .k { color: var(--mute); font-size: 11.5px; }
+  .take .v { font-family: var(--mono); word-break: break-word; }
+  .take .v.h { color: var(--hands); } .take .v.i { color: var(--ink); }
+  .take .s { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .take .top { display: flex; justify-content: space-between; color: var(--mute); font-size: 11.5px; margin-bottom: 4px; }
+  .msg { white-space: pre-wrap; font-size: 12px; color: var(--mute); margin-top: 8px; font-family: var(--mono); }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inkling Keys Studio <span>· reads what you type from your hands</span></h1>
+  <div class="pills">
+    <span class="pill" id="pCam">camera off</span>
+    <span class="pill" id="pHands">hands: –</span>
+    <span class="pill" id="pCal">not calibrated</span>
+    <span class="pill" id="pInk">Inkling idle</span>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="hint" id="stageHint">Starting camera…<br><br>Put the camera above the keyboard looking down, with both hands in view. A phone on a stand works.<br>A webcam in front of you sees only the backs of your hands, so it can't see which finger pressed.</div>
+      <div class="rec">● recording</div>
+    </div>
+    <div class="controls">
+      <label>Camera <select id="camSel"></select></label>
+      <span id="fps"></span>
+    </div>
+    <div class="live">
+      <div class="label" id="liveLabel">Hands-only guess, live</div>
+      <div class="stream" id="liveStream"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <div class="tabs">
+        <button data-tab="cal" class="on">1 · Calibrate</button>
+        <button data-tab="test">2 · Test</button>
+        <button data-tab="about">How it works</button>
+      </div>
+      <div class="step on" id="tab-cal">
+        <div class="muted">Type each sentence as you normally would, in lowercase, then press Enter. This fits a keyboard model to <i>your</i> hands and camera. Your keys are used here because the text is known. Three sentences is a good start, and more helps. Don't fix typos.</div>
+        <div class="target" id="calTarget"></div>
+        <input class="typebox" id="calInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="click here and type the sentence above">
+        <div class="controls"><button id="calSkip">Different sentence</button><button id="calReset">Reset calibration</button><span id="calCount" class="muted"></span></div>
+        <div class="diag" id="calDiag"></div>
+      </div>
+      <div class="step" id="tab-test">
+        <div class="muted">Type any sentence in lowercase and press Enter. The decoder sees only the hand video. Your keystrokes are kept only to score it afterwards. Don't fix typos, since backspace is a press too.</div>
+        <div class="controls" style="margin:12px 0">
+          <span>Press timing</span>
+          <div class="seg" id="modeSeg"><button data-mode="video" class="on">video only</button><button data-mode="timing">key timing assist</button></div>
+        </div>
+        <div class="muted" id="modeNote"></div>
+        <input class="typebox" id="testInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="click here, type a sentence, press Enter" style="margin-top:10px">
+      </div>
+      <div class="step" id="tab-about">
+        <div class="muted" style="font-size:13px;line-height:1.6">
+          <p><b style="color:var(--text)">1. Hands.</b> MediaPipe tracks 21 points per hand in your browser. Nothing is uploaded except finished takes, which are saved locally by the studio server.</p>
+          <p><b style="color:var(--text)">2. Presses.</b> A press is a fingertip moving away from its resting pose relative to its own knuckle. The finger that moves most is the one that pressed.</p>
+          <p><b style="color:var(--text)">3. Letters.</b> The fingertip position is measured relative to your two index knuckles. A keyboard layout fitted during calibration turns each press into a best-guess letter. That's the amber line.</p>
+          <p><b style="color:var(--text)">4. Inkling.</b> The fine-tuned Inkling-2-Mini runs on a free Kaggle GPU because it's too big for this Mac. It rewrites the noisy letters into the sentence you most likely meant. Expect minutes, and longer if Kaggle queues the job.</p>
+          <p>In simulation, Inkling took 19%-wrong letter guesses to 15% and got a third of sentences exactly right. Real hands and webcams are messier, so the studio shows how it really does.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <b style="font-weight:600">Takes</b><span class="muted" id="takesNote"></span>
+        <button class="primary" id="askBtn" style="margin-left:auto" disabled>Ask Inkling</button>
+      </div>
+      <div class="takes" id="takes"><div class="muted">No takes yet.</div></div>
+      <div class="msg" id="inkMsg"></div>
+    </div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

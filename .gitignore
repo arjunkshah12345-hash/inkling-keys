@@ -1,0 +1,14 @@
+# personal webcam takes (real hand recordings)
+studio/takes/
+# large generated data (rebuild with scripts/, see README)
+data/*.json
+!data/lmdecode_test.json
+!data/test_h3.json
+data/*.log
+kaggle/build/
+__pycache__/
+node_modules/
+.hyperframes/
+.DS_Store
+.env*
+kaggle.json

@@ -1,0 +1,1 @@
+{"model": "unsloth/Inkling-2-Mini-unsloth-bnb-4bit", "targets": ".*language_model\\.layers\\.\\d+\\.self_attn\\.(q_proj|k_proj|v_proj|o_proj)\\.linear$", "r": 32, "lr": 0.0001, "bs": 8, "micro_bs": 4, "max_steps": 20000, "train_minutes": 540, "gc": true, "n_test": 300, "n_base": 0, "n_mid": 100, "gen_bs": 16, "max_new": 48, "init_adapter": true}

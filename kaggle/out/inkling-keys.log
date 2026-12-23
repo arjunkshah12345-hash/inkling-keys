@@ -1,0 +1,134 @@
+[{"stream_name":"stdout","time":1.6323569820000001,"data":"[   0.0m] $ /usr/bin/python3 -m pip install -q transformers==5.25.1 peft==0.18.1 bitsandbytes accelerate\n"}
+,{"stream_name":"stderr","time":23.206082575,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":23.206112223,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.7.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":23.206122162,"data":"datasets 4.8.5 requires huggingface-hub\u003c2.0,\u003e=0.25.0, but you have huggingface-hub 2.7.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":23.206126315,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":31.623795293,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":33.985063866,"data":"[   0.5m] $ nvidia-smi --query-gpu=index,name,memory.total --format=csv\n"}
+,{"stream_name":"stdout","time":34.016906673,"data":"index, name, memory.total [MiB]\n"}
+,{"stream_name":"stdout","time":34.016937771,"data":"0, Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":34.017007627,"data":"1, Tesla T4, 15360 MiB\n"}
+,{"stream_name":"stdout","time":34.052325316,"data":"[   0.5m] loading unsloth/Inkling-2-Mini-unsloth-bnb-4bit gpus 2\n"}
+,{"stream_name":"stderr","time":125.843344685,"data":"\rFetching 4 files:   0%|          | 0/4 [00:00\u003c?, ?it/s]\rFetching 4 files:  25%|██▌       | 1/4 [01:19\u003c03:58, 79.52s/it]\rFetching 4 files: 100%|██████████| 4/4 [01:19\u003c00:00, 19.88s/it]\n"}
+,{"stream_name":"stderr","time":146.309796908,"data":"\rLoading weights:   0%|          | 0/1115 [00:00\u003c?, ?it/s]\rLoading weights:   4%|▍         | 49/1115 [00:03\u003c01:19, 13.42it/s]\rLoading weights:   6%|▌         | 62/1115 [00:03\u003c01:01, 17.14it/s]\rLoading weights:   7%|▋         | 82/1115 [00:04\u003c00:41, 24.85it/s]\rLoading weights:   9%|▉         | 102/1115 [00:04\u003c00:29, 34.51it/s]\rLoading weights:  11%|█         | 122/1115 [00:06\u003c00:52, 18.81it/s]\rLoading weights:  13%|█▎        | 142/1115 [00:06\u003c00:43, 22.41it/s]\rLoading weights:  13%|█▎        | 148/1115 [00:06\u003c00:40, 23.76it/s]\rLoading weights:  15%|█▍        | 164/1115 [00:07\u003c00:31, 30.04it/s]\rLoading weights:  18%|█▊        | 200/1115 [00:07\u003c00:16, 54.62it/s]\rLoading weights:  19%|█▉        | 215/1115 [00:07\u003c00:14, 64.01it/s]\rLoading weights:  21%|██        | 234/1115 [00:07\u003c00:11, 73.62it/s]\rLoading weights:  24%|██▍       | 266/1115 [00:07\u003c00:08, 97.44it/s]\rLoading weights:  27%|██▋       | 298/1115 [00:07\u003c00:06, 116.85it/s]\rLoading weights:  30%|██▉       | 330/1115 [00:08\u003c00:05, 132.22it/s]\rLoading weights:  33%|███▎      | 364/1115 [00:08\u003c00:05, 147.63it/s]\rLoading weights:  36%|███▌      | 398/1115 [00:08\u003c00:04, 158.25it/s]\rLoading weights:  39%|███▊      | 430/1115 [00:08\u003c00:04, 165.09it/s]\rLoading weights:  41%|████▏     | 462/1115 [00:08\u003c00:03, 168.55it/s]\rLoading weights:  44%|████▍     | 494/1115 [00:10\u003c00:10, 58.38it/s] \rLoading weights:  47%|████▋     | 525/1115 [00:10\u003c00:11, 51.20it/s]\rLoading weights:  48%|████▊     | 536/1115 [00:11\u003c00:11, 50.61it/s]\rLoading weights:  50%|█████     | 560/1115 [00:11\u003c00:08, 62.26it/s]\rLoading weights:  52%|█████▏    | 582/1115 [00:11\u003c00:07, 73.85it/s]\rLoading weights:  54%|█████▎    | 598/1115 [00:11\u003c00:06, 79.17it/s]\rLoading weights:  55%|█████▌    | 618/1115 [00:11\u003c00:05, 89.80it/s]\rLoading weights:  57%|█████▋    | 638/1115 [00:11\u003c00:04, 99.25it/s]\rLoading weights:  59%|█████▉    | 658/1115 [00:12\u003c00:04, 107.22it/s]\rLoading weights:  61%|██████    | 680/1115 [00:13\u003c00:10, 41.82it/s] \rLoading weights:  62%|██████▏   | 693/1115 [00:18\u003c00:44,  9.45it/s]\rLoading weights: 100%|██████████| 1115/1115 [00:18\u003c00:00, 59.47it/s]\n"}
+,{"stream_name":"stderr","time":146.487756478,"data":"[transformers] \u001b[1mInkling2LoopForConditionalGeneration LOAD REPORT\u001b[0m from: unsloth/Inkling-2-Mini-unsloth-bnb-4bit\n"}
+,{"stream_name":"stderr","time":146.487801254,"data":"Key                                                                                         | Status     |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487809381,"data":"--------------------------------------------------------------------------------------------+------------+----------------------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":146.487814057,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj.quant_state.bitsandbytes__nf4 | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487821658,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj.nested_absmax                 | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487825602,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj.quant_map                        | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487829492,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj.nested_absmax                    | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487833326,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj.quant_state.bitsandbytes__nf4    | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487837221,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj.nested_quant_map                 | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487841052,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj.absmax                        | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487852088,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj.quant_map                     | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487854962,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj.nested_quant_map              | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487857444,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj.absmax                           | UNEXPECTED |                                                                                        \n"}
+,{"stream_name":"stderr","time":146.487860036,"data":"model.language_model.layers.{0...23}.mlp.experts.down_proj                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([169869312, 1]) vs model:torch.Size([1])\n"}
+,{"stream_name":"stderr","time":146.487872902,"data":"model.language_model.layers.{0...23}.mlp.experts.gate_up_proj                               | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([339738624, 1]) vs model:torch.Size([1])\n"}
+,{"stream_name":"stderr","time":146.48787561,"data":"\n"}
+,{"stream_name":"stderr","time":146.487877754,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":146.487879956,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stderr","time":146.487883094,"data":"- MISMATCH:\tckpt weights were loaded, but they did not match the original empty weight shapes.\n"}
+,{"stream_name":"stderr","time":146.682255861,"data":"WARNING:kernels._internals._versions:You are using version 6 of 'kernels-community/mamba-ssm', but version 7 is available.\n"}
+,{"stream_name":"stderr","time":147.443648536,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files:  10%|▉         | 2/21 [00:00\u003c00:01, 18.35it/s]\rFetching 21 files:  67%|██████▋   | 14/21 [00:00\u003c00:00, 70.65it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 77.08it/s]\n"}
+,{"stream_name":"stderr","time":152.292846232,"data":"\rFetching 43 files:   0%|          | 0/43 [00:00\u003c?, ?it/s]\rFetching 43 files:   9%|▉         | 4/43 [00:00\u003c00:00, 39.56it/s]\rFetching 43 files:  37%|███▋      | 16/43 [00:00\u003c00:00, 76.50it/s]\rFetching 43 files:  56%|█████▌    | 24/43 [00:00\u003c00:00, 71.52it/s]\rFetching 43 files:  77%|███████▋  | 33/43 [00:00\u003c00:00, 78.04it/s]\rFetching 43 files:  95%|█████████▌| 41/43 [00:00\u003c00:00, 71.08it/s]\rFetching 43 files: 100%|██████████| 43/43 [00:04\u003c00:00,  9.36it/s]\n"}
+,{"stream_name":"stderr","time":158.018336567,"data":"WARNING:kernels._internals._versions:You are using version 6 of 'kernels-community/mamba-ssm', but version 7 is available.\n"}
+,{"stream_name":"stderr","time":158.283493138,"data":"\rFetching 21 files:   0%|          | 0/21 [00:00\u003c?, ?it/s]\rFetching 21 files: 100%|██████████| 21/21 [00:00\u003c00:00, 1366.14it/s]\n"}
+,{"stream_name":"stderr","time":158.3137994,"data":"\rFetching 43 files:   0%|          | 0/43 [00:00\u003c?, ?it/s]\rFetching 43 files: 100%|██████████| 43/43 [00:00\u003c00:00, 1589.65it/s]\n"}
+,{"stream_name":"stderr","time":159.368034825,"data":"\rFetching 8 files:   0%|          | 0/8 [00:00\u003c?, ?it/s]\rFetching 8 files:  38%|███▊      | 3/8 [00:00\u003c00:00, 26.23it/s]\rFetching 8 files: 100%|██████████| 8/8 [00:00\u003c00:00, 10.65it/s]\rFetching 8 files: 100%|██████████| 8/8 [00:00\u003c00:00, 11.39it/s]\n"}
+,{"stream_name":"stdout","time":164.030030713,"data":"[   2.7m] installed NF4 experts in 24 layers\n"}
+,{"stream_name":"stdout","time":164.208635692,"data":"[   2.7m] selftest ok (128, 2304, 2304), |w| mean 0.0165\n"}
+,{"stream_name":"stdout","time":164.245323531,"data":"[   2.7m] selftest ok (128, 2304, 1152), |w| mean 0.0233\n"}
+,{"stream_name":"stdout","time":164.264374855,"data":"[   2.7m] loaded ['7.5G', '8.1G']\n"}
+,{"stream_name":"stdout","time":165.397680095,"data":"[   2.7m] classifier-only cer 0.1943\n"}
+,{"stream_name":"stdout","time":267.565792245,"data":"[   4.4m] base {'cer': 0.39182282793867124, 'wer': 0.6, 'exact': 0.041666666666666664, 'n': 48, 'secs': 102}\n"}
+,{"stream_name":"stdout","time":267.565856542,"data":"[   4.4m]   gold 'the president rang his bell, and with warmth resumed.'\n"}
+,{"stream_name":"stdout","time":267.565863515,"data":"            pred 'the president rang his bell, and sir smith reshmed.'\n"}
+,{"stream_name":"stdout","time":267.565880424,"data":"[   4.4m]   gold 'sustain yourself without that.'\n"}
+,{"stream_name":"stdout","time":267.565889282,"data":"            pred 'sustain without that.'\n"}
+,{"stream_name":"stdout","time":267.565892093,"data":"[   4.4m]   gold \"you must know tellson's bank in london.\"\n"}
+,{"stream_name":"stdout","time":267.565894531,"data":"            pred \"you might have the solution's brain in someone.\"\n"}
+,{"stream_name":"stdout","time":267.565896885,"data":"[   4.4m]   gold 'not five or six.'\n"}
+,{"stream_name":"stdout","time":267.565899088,"data":"            pred 'not give or si.'\n"}
+,{"stream_name":"stderr","time":268.12037344,"data":"/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py:3314: FutureWarning: `is_gradient_checkpointing` is deprecated and will be removed in v6. Use `is_activation_checkpointing` instead.\n"}
+,{"stream_name":"stderr","time":268.120407763,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":268.125646565,"data":"/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.\n"}
+,{"stream_name":"stderr","time":268.125661454,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":268.142408234,"data":"trainable params: 13,369,344 || all params: 1,938,600,960 || trainable%: 0.6896\n"}
+,{"stream_name":"stderr","time":268.18936509,"data":"[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.\n"}
+,{"stream_name":"stdout","time":305.716522689,"data":"[   5.1m] peak mem ['13.8G', '10.0G']\n"}
+,{"stream_name":"stdout","time":638.889808307,"data":"[  10.6m] step 10 ex 80 loss 1.803 (33.3s/step)\n"}
+,{"stream_name":"stdout","time":1011.210676975,"data":"[  16.8m] step 20 ex 160 loss 1.119 (35.3s/step)\n"}
+,{"stream_name":"stdout","time":1383.757395916,"data":"[  23.0m] step 30 ex 240 loss 0.913 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":1750.279100459,"data":"[  29.2m] step 40 ex 320 loss 0.827 (36.1s/step)\n"}
+,{"stream_name":"stdout","time":2106.091126761,"data":"[  35.1m] step 50 ex 400 loss 0.797 (36.1s/step)\n"}
+,{"stream_name":"stdout","time":2463.191132089,"data":"[  41.0m] step 60 ex 480 loss 0.769 (36.0s/step)\n"}
+,{"stream_name":"stdout","time":2821.176587331,"data":"[  47.0m] step 70 ex 560 loss 0.825 (36.0s/step)\n"}
+,{"stream_name":"stdout","time":3182.463079717,"data":"[  53.0m] step 80 ex 640 loss 0.758 (36.0s/step)\n"}
+,{"stream_name":"stdout","time":3540.03524363,"data":"[  59.0m] step 90 ex 720 loss 0.793 (36.0s/step)\n"}
+,{"stream_name":"stdout","time":3894.376626388,"data":"[  64.9m] step 100 ex 800 loss 0.720 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":4244.797042404,"data":"[  70.7m] step 110 ex 880 loss 0.774 (35.8s/step)\n"}
+,{"stream_name":"stdout","time":4598.1717098,"data":"[  76.6m] step 120 ex 960 loss 0.759 (35.8s/step)\n"}
+,{"stream_name":"stdout","time":4948.79839492,"data":"[  82.5m] step 130 ex 1040 loss 0.713 (35.7s/step)\n"}
+,{"stream_name":"stdout","time":5305.125453352,"data":"[  88.4m] step 140 ex 1120 loss 0.638 (35.7s/step)\n"}
+,{"stream_name":"stdout","time":5658.501929909,"data":"[  94.3m] step 150 ex 1200 loss 0.620 (35.7s/step)\n"}
+,{"stream_name":"stdout","time":6014.876960977,"data":"[ 100.2m] step 160 ex 1280 loss 0.637 (35.7s/step)\n"}
+,{"stream_name":"stdout","time":6397.546968417,"data":"[ 106.6m] step 170 ex 1360 loss 0.585 (35.8s/step)\n"}
+,{"stream_name":"stdout","time":6758.853614286,"data":"[ 112.6m] step 180 ex 1440 loss 0.616 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":7122.221451031,"data":"[ 118.7m] step 190 ex 1520 loss 0.606 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":7482.975600873,"data":"[ 124.7m] step 200 ex 1600 loss 0.560 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":7847.014133319,"data":"[ 130.8m] step 210 ex 1680 loss 0.599 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":8209.496747297,"data":"[ 136.8m] step 220 ex 1760 loss 0.607 (35.9s/step)\n"}
+,{"stream_name":"stdout","time":8588.221384323,"data":"[ 143.1m] step 230 ex 1840 loss 0.500 (36.0s/step)\n"}
+,{"stream_name":"stdout","time":8971.768937021,"data":"[ 149.5m] step 240 ex 1920 loss 0.584 (36.1s/step)\n"}
+,{"stream_name":"stdout","time":9552.812848607,"data":"[ 159.2m] mid {'cer': 0.13902572523262177, 'wer': 0.2342857142857143, 'exact': 0.21, 'n': 100, 'secs': 235}\n"}
+,{"stream_name":"stdout","time":9552.812915489,"data":"[ 159.2m]   gold 'the president rang his bell, and with warmth resumed.'\n"}
+,{"stream_name":"stdout","time":9552.812923114,"data":"            pred 'the president rang his bell. and smith warmth reshmed.'\n"}
+,{"stream_name":"stdout","time":9552.812928712,"data":"[ 159.2m]   gold 'sustain yourself without that.'\n"}
+,{"stream_name":"stdout","time":9552.81293403,"data":"            pred 'sustain yourself without that.'\n"}
+,{"stream_name":"stdout","time":9552.81293847,"data":"[ 159.2m]   gold \"you must know tellson's bank in london.\"\n"}
+,{"stream_name":"stdout","time":9552.812943194,"data":"            pred \"you must give the reason's bank in bloomfield.\"\n"}
+,{"stream_name":"stdout","time":9552.812947806,"data":"[ 159.2m]   gold 'not five or six.'\n"}
+,{"stream_name":"stdout","time":9552.812957548,"data":"            pred 'not give or take.'\n"}
+,{"stream_name":"stdout","time":9590.783140993,"data":"[ 159.8m] step 250 ex 2000 loss 0.652 (37.1s/step)\n"}
+,{"stream_name":"stdout","time":9973.577398746,"data":"[ 166.2m] step 260 ex 2080 loss 0.598 (37.2s/step)\n"}
+,{"stream_name":"stdout","time":10357.634012859,"data":"[ 172.6m] step 270 ex 2160 loss 0.551 (37.2s/step)\n"}
+,{"stream_name":"stdout","time":10742.12485238,"data":"[ 179.0m] step 280 ex 2240 loss 0.552 (37.3s/step)\n"}
+,{"stream_name":"stdout","time":11128.413513453,"data":"[ 185.5m] step 290 ex 2320 loss 0.540 (37.3s/step)\n"}
+,{"stream_name":"stdout","time":11519.302785814,"data":"[ 192.0m] step 300 ex 2400 loss 0.526 (37.4s/step)\n"}
+,{"stream_name":"stdout","time":11912.464818876,"data":"[ 198.5m] step 310 ex 2480 loss 0.559 (37.4s/step)\n"}
+,{"stream_name":"stdout","time":12300.242348875,"data":"[ 205.0m] step 320 ex 2560 loss 0.590 (37.5s/step)\n"}
+,{"stream_name":"stdout","time":12688.199703147,"data":"[ 211.5m] step 330 ex 2640 loss 0.548 (37.5s/step)\n"}
+,{"stream_name":"stdout","time":13075.855999061,"data":"[ 217.9m] step 340 ex 2720 loss 0.504 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":13467.83461905,"data":"[ 224.4m] step 350 ex 2800 loss 0.552 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":13853.071842676,"data":"[ 230.9m] step 360 ex 2880 loss 0.502 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":14236.643030216,"data":"[ 237.3m] step 370 ex 2960 loss 0.507 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":14618.389441843,"data":"[ 243.6m] step 380 ex 3040 loss 0.579 (37.7s/step)\n"}
+,{"stream_name":"stdout","time":14973.885520287,"data":"[ 249.5m] step 390 ex 3120 loss 0.522 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":15325.427954388,"data":"[ 255.4m] step 400 ex 3200 loss 0.521 (37.6s/step)\n"}
+,{"stream_name":"stdout","time":15679.363680298,"data":"[ 261.3m] step 410 ex 3280 loss 0.639 (37.5s/step)\n"}
+,{"stream_name":"stdout","time":16041.700334709,"data":"[ 267.3m] step 420 ex 3360 loss 0.564 (37.5s/step)\n"}
+,{"stream_name":"stdout","time":16406.586199187,"data":"[ 273.4m] step 430 ex 3440 loss 0.488 (37.4s/step)\n"}
+,{"stream_name":"stdout","time":16760.304924504,"data":"[ 279.3m] step 440 ex 3520 loss 0.570 (37.4s/step)\n"}
+,{"stream_name":"stdout","time":17114.13515744,"data":"[ 285.2m] step 450 ex 3600 loss 0.460 (37.4s/step)\n"}
+,{"stream_name":"stdout","time":17463.834234475,"data":"[ 291.0m] step 460 ex 3680 loss 0.450 (37.3s/step)\n"}
+,{"stream_name":"stdout","time":17818.003235567,"data":"[ 296.9m] step 470 ex 3760 loss 0.427 (37.3s/step)\n"}
+,{"stream_name":"stdout","time":18171.475981233,"data":"[ 302.8m] step 480 ex 3840 loss 0.606 (37.2s/step)\n"}
+,{"stream_name":"stdout","time":18953.596226941,"data":"[ 315.9m] tuned {'cer': 0.14969440526563235, 'wer': 0.24561403508771928, 'exact': 0.32666666666666666, 'n': 300, 'secs': 676}\n"}
+,{"stream_name":"stdout","time":18953.596284236,"data":"[ 315.9m]   gold 'the president rang his bell, and with warmth resumed.'\n"}
+,{"stream_name":"stdout","time":18953.596292743,"data":"            pred 'the president rang his bell. and sir henry harked reshmed.'\n"}
+,{"stream_name":"stdout","time":18953.596297314,"data":"[ 315.9m]   gold 'sustain yourself without that.'\n"}
+,{"stream_name":"stdout","time":18953.596301562,"data":"            pred 'sustain yourself without that.'\n"}
+,{"stream_name":"stdout","time":18953.596305733,"data":"[ 315.9m]   gold \"you must know tellson's bank in london.\"\n"}
+,{"stream_name":"stdout","time":18953.596310114,"data":"            pred \"you must have telegram's bank in london.\"\n"}
+,{"stream_name":"stdout","time":18953.596314288,"data":"[ 315.9m]   gold 'not five or six.'\n"}
+,{"stream_name":"stdout","time":18953.596318459,"data":"            pred 'not give or will.'\n"}
+,{"stream_name":"stdout","time":18953.597315131,"data":"[ 315.9m] done\n"}
+,{"stream_name":"stderr","time":18960.20435614,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":18960.204386925,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":18960.498870425,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":18960.498897705,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":18961.378820322,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":18962.49704694,"data":"[NbConvertApp] Writing 323265 bytes to __results__.html\n"}
+]

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Inkling Keys · walkthrough</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- The player only auto-injects the runtime for decks with external scene files; an inline deck loads it itself so slides resolve. -->
+    <script src="https://cdn.jsdelivr.net/npm/@hyperframes/core@0.10.44/dist/hyperframe.runtime.iife.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d0e10; }
+
+.slide { position: absolute; inset: 0; background: #0d0e10; color: #e8e6e1; font-family: Inter, sans-serif; overflow: hidden; }
+.pad { position: absolute; inset: 96px 128px 120px 128px; display: flex; flex-direction: column; }
+.eyebrow { font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #8b8f96; margin-bottom: 34px; }
+h1 { font-size: 92px; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 30px; }
+h2 { font-size: 72px; line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 44px; }
+p, li { font-size: 42px; line-height: 1.38; color: #c9c7c2; margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 26px; }
+li { padding-left: 46px; position: relative; }
+li::before { content: ""; position: absolute; left: 0; top: 24px; width: 18px; height: 3px; background: #5fd0c0; }
+.mono { font-family: "JetBrains Mono", monospace; }
+.amber { color: #f0b45a; } .teal { color: #5fd0c0; } .mute { color: #8b8f96; } .red { color: #e86a5f; }
+.line { font: 500 50px/1.3 "JetBrains Mono", monospace; padding: 28px 36px; background: #15171a; border: 1px solid #262a30; border-radius: 16px; }
+.tag { font: 600 28px/1 "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #8b8f96; margin: 0 0 14px 4px; }
+.row { display: flex; gap: 64px; align-items: stretch; }
+.shot { border-radius: 18px; border: 1px solid #262a30; overflow: hidden; background: #000; display: flex; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.stat { flex: 1; background: #15171a; border: 1px solid #262a30; border-radius: 18px; padding: 44px 44px 40px; }
+.stat .big { font: 700 104px/1 Inter, sans-serif; letter-spacing: -0.03em; margin-bottom: 22px; }
+.stat .from { font: 500 44px/1 "JetBrains Mono", monospace; color: #8b8f96; margin-bottom: 18px; }
+.stat p { font-size: 40px; }
+.step { font: 700 30px/1 "JetBrains Mono", monospace; color: #0d0e10; background: #5fd0c0; border-radius: 99px; padding: 12px 22px; align-self: flex-start; margin-bottom: 30px; letter-spacing: .06em; }
+.foot { position: absolute; left: 128px; bottom: 56px; font: 500 28px/1 "JetBrains Mono", monospace; color: #6e727a; letter-spacing: .06em; }
+
+    </style>
+  </head>
+  <body>
+    <script type="application/hyperframes-slideshow+json">
+{
+  "slides": [
+    {
+      "sceneId": "cover",
+      "notes": "Open on the claim. The camera only ever sees hands."
+    },
+    {
+      "sceneId": "idea",
+      "notes": "Walk left to right. Only the last two steps involve a language model."
+    },
+    {
+      "sceneId": "first-try",
+      "notes": "This is the negative result: 7 hours of training and it only learned to sound fluent."
+    },
+    {
+      "sceneId": "split",
+      "notes": "The fix: let a tiny model do geometry, let Inkling do language."
+    },
+    {
+      "sceneId": "results",
+      "notes": "All on 300 sentences from a book the model never saw. Simulated hands."
+    },
+    {
+      "sceneId": "start",
+      "notes": "Real screenshot of the studio before the camera starts."
+    },
+    {
+      "sceneId": "calibrate",
+      "notes": "Calibration is the only time key identity is used: the text is known."
+    },
+    {
+      "sceneId": "test",
+      "notes": "Video only is the honest test. Key timing assist isolates the position part."
+    },
+    {
+      "sceneId": "ask",
+      "notes": "Example is a real model output from the held-out test set, shown in the studio's take card layout."
+    },
+    {
+      "sceneId": "limits",
+      "notes": "Set expectations before a live demo."
+    },
+    {
+      "sceneId": "try",
+      "notes": "End on the two commands."
+    }
+  ]
+}
+    </script>
+    <div id="root" data-composition-id="root" data-start="0" data-duration="55" data-width="1920" data-height="1080">
+    <div id="cover" class="clip slide" data-composition-id="cover" data-start="0" data-duration="5" data-label="Cover" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad" style="justify-content:center">
+  <div class="eyebrow" data-anim>Inkling Keys · walkthrough</div>
+  <h1 data-anim style="font-size:120px">Reading what you type<br>from your hands alone</h1>
+  <p data-anim style="font-size:46px;margin-top:20px">A webcam, a keyboard model fitted to you, and a fine-tuned Inkling-2.</p>
+  <p data-anim class="mute" style="font-size:40px;margin-top:70px">Arjun Shah · December 2026</p></div>
+      <div class="foot">INKLING KEYS · 01</div>
+    </div>
+    <div id="idea" class="clip slide" data-composition-id="idea" data-start="5" data-duration="5" data-label="The idea" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="eyebrow" data-anim>The idea</div>
+  <h2 data-anim>The camera never sees the keyboard</h2><div class="row" style="gap:22px;margin-top:26px"><div data-anim style="flex:1;background:#15171a;border:1px solid #262a30;border-radius:18px;padding:36px 30px"><div class="" style="font:700 50px/1.1 Inter, sans-serif;margin-bottom:16px">Hands</div><p style="font-size:40px">webcam + MediaPipe</p></div><div data-anim style="align-self:center;font:500 56px/1 Inter, sans-serif;color:#5a5e66">→</div><div data-anim style="flex:1;background:#15171a;border:1px solid #262a30;border-radius:18px;padding:36px 30px"><div class="" style="font:700 50px/1.1 Inter, sans-serif;margin-bottom:16px">Presses</div><p style="font-size:40px">which finger moved</p></div><div data-anim style="align-self:center;font:500 56px/1 Inter, sans-serif;color:#5a5e66">→</div><div data-anim style="flex:1;background:#15171a;border:1px solid #262a30;border-radius:18px;padding:36px 30px"><div class="amber" style="font:700 50px/1.1 Inter, sans-serif;margin-bottom:16px">Letters</div><p style="font-size:40px">keyboard fitted to you</p></div><div data-anim style="align-self:center;font:500 56px/1 Inter, sans-serif;color:#5a5e66">→</div><div data-anim style="flex:1;background:#15171a;border:1px solid #262a30;border-radius:18px;padding:36px 30px"><div class="teal" style="font:700 50px/1.1 Inter, sans-serif;margin-bottom:16px">Inkling</div><p style="font-size:40px">fine-tuned on Kaggle</p></div><div data-anim style="align-self:center;font:500 56px/1 Inter, sans-serif;color:#5a5e66">→</div><div data-anim style="flex:1;background:#15171a;border:1px solid #262a30;border-radius:18px;padding:36px 30px"><div class="" style="font:700 50px/1.1 Inter, sans-serif;margin-bottom:16px">Sentence</div><p style="font-size:40px">what you meant</p></div></div>
+  <p data-anim style="margin-top:60px">Each press becomes a best-guess letter from where your fingertip was relative to your knuckles. Inkling turns the noisy letters into a sentence.</p></div>
+      <div class="foot">INKLING KEYS · 02</div>
+    </div>
+    <div id="first-try" class="clip slide" data-composition-id="first-try" data-start="10" data-duration="5" data-label="First try" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="eyebrow" data-anim>First try</div>
+  <h2 data-anim>Inkling reading raw finger positions</h2>
+  <div data-anim><div class="tag">You typed</div><div class="line">sustain yourself without that.</div></div>
+  <div data-anim style="margin-top:34px"><div class="tag">Inkling, after 7 hours of training</div><div class="line red">i have been summoned to london.</div></div>
+  <p data-anim style="margin-top:56px">77% of letters wrong. It learned to write fluent English, not to read coordinates.</p></div>
+      <div class="foot">INKLING KEYS · 03</div>
+    </div>
+    <div id="split" class="clip slide" data-composition-id="split" data-start="15" data-duration="5" data-label="Split the job" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="eyebrow" data-anim>The fix</div>
+  <h2 data-anim>Split the job</h2>
+  <div data-anim><div class="tag">Hands only · per-press letter guesses</div><div class="line amber">sustain houtselit sithout that.</div></div>
+  <div data-anim style="margin-top:34px"><div class="tag">Inkling · corrects the guesses</div><div class="line teal">sustain yourself without that.</div></div>
+  <p data-anim style="margin-top:56px">A two-second classifier maps each press to a letter. Inkling does what language models are good at: fixing messy text.</p></div>
+      <div class="foot">INKLING KEYS · 04</div>
+    </div>
+    <div id="results" class="clip slide" data-composition-id="results" data-start="20" data-duration="5" data-label="Results" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="eyebrow" data-anim>Results · 300 sentences from an unseen book</div>
+  <h2 data-anim>A third of sentences exactly right</h2>
+  <div class="row" style="gap:36px">
+   <div class="stat" data-anim><div class="from">61% →</div><div class="big teal">25%</div><p>of words wrong</p></div>
+   <div class="stat" data-anim><div class="from">0.3% →</div><div class="big teal">33%</div><p>of sentences exactly right</p></div>
+   <div class="stat" data-anim><div class="from">2× T4</div><div class="big">5 h</div><p>of training on free Kaggle GPUs</p></div>
+  </div>
+  <p data-anim class="mute" style="margin-top:48px">Before → after adding Inkling. Training data is simulated, not real webcam footage.</p></div>
+      <div class="foot">INKLING KEYS · 05</div>
+    </div>
+    <div id="start" class="clip slide" data-composition-id="start" data-start="25" data-duration="5" data-label="Walkthrough 1 · Start" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="step" data-anim>WALKTHROUGH · 1 / 4</div>
+  <div class="row" style="gap:64px;flex:1;min-height:0">
+   <div style="flex:0 0 640px;display:flex;flex-direction:column">
+    <h2 data-anim style="font-size:64px">Open the studio</h2>
+    <div class="line" data-anim style="font-size:34px;margin-bottom:34px">python3 -I studio/server.py</div>
+    <ul data-anim><li>Open <span class="mono teal">localhost:8790</span> in Chrome</li><li>Allow the camera</li><li>Both hands on the keyboard, in view</li></ul>
+   </div>
+   <div class="shot" data-anim style="flex:0 0 960px;align-self:center;aspect-ratio:1280/800"><img src="assets/studio-calibrate-full.png" alt="Inkling Keys Studio"></div>
+  </div></div>
+      <div class="foot">INKLING KEYS · 06</div>
+    </div>
+    <div id="calibrate" class="clip slide" data-composition-id="calibrate" data-start="30" data-duration="5" data-label="Walkthrough 2 · Calibrate" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="step" data-anim>WALKTHROUGH · 2 / 4</div>
+  <div class="row" style="flex:1;min-height:0">
+   <div style="flex:1;display:flex;flex-direction:column">
+    <h2 data-anim style="font-size:64px">Calibrate to your hands</h2>
+    <ul data-anim><li>Type 3 or more of the prompted sentences, in lowercase, and press Enter after each</li><li>It fits a keyboard to your hands and camera</li><li>Watch <span class="teal">presses read as the right key</span></li></ul>
+   </div>
+   <div class="shot" data-anim style="flex:0 0 780px;align-self:center;aspect-ratio:534/366"><img src="assets/studio-calibrate-panel.png" alt="Calibrate panel"></div>
+  </div></div>
+      <div class="foot">INKLING KEYS · 07</div>
+    </div>
+    <div id="test" class="clip slide" data-composition-id="test" data-start="35" data-duration="5" data-label="Walkthrough 3 · Test" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="step" data-anim>WALKTHROUGH · 3 / 4</div>
+  <div class="row" style="flex:1;min-height:0">
+   <div style="flex:1;display:flex;flex-direction:column">
+    <h2 data-anim style="font-size:64px">Type anything</h2>
+    <ul data-anim><li>Type a sentence and press Enter</li><li>The <span class="amber">amber line</span> builds live from the video</li><li><b>Video only</b> is the real test. <b>Key timing assist</b> knows when a key went down, never which key</li></ul>
+   </div>
+   <div class="shot" data-anim style="flex:0 0 780px;align-self:center;aspect-ratio:538/420"><img src="assets/studio-test-panel-full.png" alt="Test panel"></div>
+  </div></div>
+      <div class="foot">INKLING KEYS · 08</div>
+    </div>
+    <div id="ask" class="clip slide" data-composition-id="ask" data-start="40" data-duration="5" data-label="Walkthrough 4 · Ask Inkling" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="step" data-anim>WALKTHROUGH · 4 / 4</div>
+  <h2 data-anim style="font-size:64px">Ask Inkling</h2>
+  <p data-anim style="margin-bottom:40px">Sends your takes' letter guesses to the fine-tuned model on Kaggle. Answers come back in minutes, scored against what you typed.</p>
+  <div data-anim style="background:#15171a;border:1px solid #262a30;border-radius:18px;padding:34px 40px;display:grid;grid-template-columns:300px 1fr auto;row-gap:22px;column-gap:30px;align-items:baseline">
+   <div class="tag" style="margin:0">you typed</div><div class="mono" style="font-size:44px">give me your arm, my love.</div><div></div>
+   <div class="tag" style="margin:0">hands only</div><div class="mono amber" style="font-size:44px">tive me hohr arm, mh love.</div><div class="mono mute" style="font-size:36px">19% wrong</div>
+   <div class="tag" style="margin:0">Inkling</div><div class="mono teal" style="font-size:44px">give me your arm, my love.</div><div class="mono mute" style="font-size:36px">0% wrong</div>
+  </div>
+  <p data-anim class="mute" style="margin-top:30px;font-size:34px">Example from the held-out test set (simulated hands).</p></div>
+      <div class="foot">INKLING KEYS · 09</div>
+    </div>
+    <div id="limits" class="clip slide" data-composition-id="limits" data-start="45" data-duration="5" data-label="What to expect" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad"><div class="eyebrow" data-anim>Before you try it</div>
+  <h2 data-anim>What to expect</h2>
+  <ul data-anim>
+   <li>Trained on simulated hands. Real webcams are messier, and the studio is how we find out by how much</li>
+   <li>Spotting presses from video is the hardest part. Key timing assist shows how much it costs</li>
+   <li>Inkling can make up a fluent sentence when the guesses are very noisy</li>
+   <li>Kaggle allows two GPU sessions per account, and jobs can sit in a queue</li>
+  </ul></div>
+      <div class="foot">INKLING KEYS · 10</div>
+    </div>
+    <div id="try" class="clip slide" data-composition-id="try" data-start="50" data-duration="5" data-label="Try it" data-track-index="1" data-width="1920" data-height="1080">
+      <div class="pad" style="justify-content:center">
+  <div class="eyebrow" data-anim>Try it</div>
+  <h1 data-anim>Type something.<br><span class="teal">See if it gets it.</span></h1>
+  <div class="line" data-anim style="font-size:40px;margin-top:40px;align-self:flex-start">python3 -I studio/server.py  →  localhost:8790</div>
+  <p data-anim class="mute" style="margin-top:40px;font-size:40px">Paper: paper/paper.pdf · Arjun Shah</p></div>
+      <div class="foot">INKLING KEYS · 11</div>
+    </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#cover [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 0.1);
+      tl.fromTo("#idea [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 5.1);
+      tl.fromTo("#first-try [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 10.1);
+      tl.fromTo("#split [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 15.1);
+      tl.fromTo("#results [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 20.1);
+      tl.fromTo("#start [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 25.1);
+      tl.fromTo("#calibrate [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 30.1);
+      tl.fromTo("#test [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 35.1);
+      tl.fromTo("#ask [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 40.1);
+      tl.fromTo("#limits [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 45.1);
+      tl.fromTo("#try [data-anim]", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 50.1);
+      tl.set({}, {}, 55);
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling Keys · walkthrough</title>
+<script src="assets/data.js"></script>
+<style>
+@font-face{font-family:Geist;src:url(assets/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(assets/fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+:root{
+  --background:#0c0e10; --foreground:#e8e6df; --accent:#f0a35c;
+  --muted:oklch(0.68 0.012 140); --dim:oklch(0.46 0.01 140); --border:oklch(0.29 0.008 160); --panel:#121417;
+  --sans:"Geist",sans-serif; --mono:"Geist Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--background);color:var(--foreground);font-family:var(--sans)}
+.slide{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--background)}
+.slide.on{display:flex}
+.stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;transform-origin:center;
+  background-image:radial-gradient(circle,#1f2326 1.3px,transparent 1.6px);background-size:24px 24px;background-position:12px 12px}
+.stage>*{position:absolute}
+/* type: same scale as the K3 talk */
+.kicker{font:400 30px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.num{font:600 220px/0.9 var(--sans);letter-spacing:-.045em;color:var(--accent);white-space:nowrap}
+.label{font:500 64px/1.08 var(--sans);letter-spacing:-.022em;color:var(--foreground)}
+.mono{font:400 32px/1.45 var(--mono);color:var(--muted)}
+.mono b,.label b{color:var(--foreground);font-weight:500}
+.q{color:var(--muted)}
+.acc{color:var(--accent)}
+.foot{left:150px;bottom:56px;font:400 24px/1 var(--mono);letter-spacing:.14em;color:var(--dim)}
+.foot span{color:var(--accent)}
+pre{font:400 30px/1.35 var(--mono);color:var(--muted);white-space:pre}
+canvas.dz{image-rendering:pixelated}
+/* reveal: replays every time a slide is shown */
+.slide.on .rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 90ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.cursor{display:inline-block;width:.6em;background:var(--accent);color:var(--background);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* ascii log */
+.log{font:400 28px/1.5 var(--mono);color:var(--dim);white-space:pre}
+.log .hot{color:var(--foreground)}
+.log .k{color:var(--accent)}
+/* char diff */
+.cd{font:400 52px/1.3 var(--mono);white-space:pre;color:var(--foreground)}
+.cd .x{color:var(--background);background:var(--accent)}
+.cd.amber{color:var(--accent)}
+.rowlab{font:400 24px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.frame{border:1px solid var(--border);background:var(--panel);overflow:hidden}
+.frame img{display:block;width:100%;height:100%;object-fit:contain}
+.corner{font:400 22px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);background:var(--background);padding:0 10px}
+.step{display:flex;gap:26px;font:400 38px/1.3 var(--sans);color:var(--foreground)}
+.step i{font:400 30px/1.6 var(--mono);font-style:normal;color:var(--accent);flex:none}
+.step .q{font-size:32px}
+.cmd{font:400 34px/1 var(--mono);color:var(--foreground);border:1px solid var(--border);background:var(--panel);padding:26px 34px;white-space:nowrap}
+.cmd::before{content:"$ ";color:var(--accent)}
+.dots{display:grid;grid-template-columns:repeat(25,1fr);gap:0}
+.dots span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;font:400 24px/1 var(--mono);color:var(--dim)}
+.dots span.hit{color:var(--accent)}
+.bar{font:400 30px/1.5 var(--mono);white-space:pre}
+</style>
+</head>
+<body>
+
+<!-- 01 · Cover -->
+<section class="slide" data-title="Cover"><div class="stage">
+  <canvas class="dz" id="hands" width="240" height="270" style="left:1060px;top:80px;width:800px;height:900px"></canvas>
+  <div class="kicker rv" style="left:150px;top:150px">Inkling Keys · walkthrough</div>
+  <div class="label rv" style="--d:1;left:146px;top:220px;font-size:112px;width:900px;line-height:1">Reading what you type from your hands alone.</div>
+  <div class="mono rv" style="--d:2;left:152px;top:600px;width:880px">a webcam · a keyboard fitted to you<br>a fine-tuned <b>Inkling-2</b> on free Kaggle T4s</div>
+  <div class="mono rv" style="--d:3;left:152px;top:800px;color:var(--dim)">Arjun Shah · December 2026</div>
+  <div class="corner" style="left:1100px;top:990px">camera view · no keyboard in frame</div>
+  <div class="foot" style="display:none"></div>
+</div></section>
+
+<!-- 02 · The idea -->
+<section class="slide" data-title="The idea"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">The idea · what the camera sees</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px;font-size:96px">The keyboard is never in frame.</div>
+  <pre class="rv" id="pipe" style="--d:2;left:150px;top:340px;font-size:36px"></pre>
+  <div class="mono rv" style="--d:4;left:152px;top:720px;width:1560px">Each press becomes a best-guess letter from where the fingertip was, <b>relative to your knuckles</b>.<br>Inkling turns the noisy letters into the sentence you meant.</div>
+  <div class="foot">INKLING KEYS · <span>02</span></div>
+</div></section>
+
+<!-- 03 · First try -->
+<section class="slide" data-title="First try"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">First try · Inkling reads raw finger positions</div>
+  <div class="num rv" style="--d:1;left:140px;top:160px">77%</div>
+  <div class="label rv" style="--d:2;left:150px;top:380px;width:760px">of letters wrong,<br><span class="q">after 7 hours on two T4s.</span></div>
+  <div class="rowlab rv" style="--d:3;left:1000px;top:180px">you typed</div>
+  <div class="cd rv" style="--d:3;left:1000px;top:215px;font-size:44px">sustain yourself without that.</div>
+  <div class="rowlab rv" style="--d:4;left:1000px;top:330px">inkling wrote</div>
+  <div class="cd amber rv" style="--d:4;left:1000px;top:365px;font-size:44px">i have been summoned to london.</div>
+  <div class="mono rv" style="--d:5;left:1002px;top:480px;width:880px">Fluent English. Unrelated to the hands.<br><b>It learned the language, not the hands.</b></div>
+  <div class="rowlab rv" style="--d:3;left:150px;top:730px">what it was given · <span class="acc">31 presses</span> · finger x y gap</div>
+  <pre class="log rv" id="s3-log" style="--d:3;left:150px;top:770px;font-size:26px"></pre>
+  <div class="foot">INKLING KEYS · <span>03</span></div>
+</div></section>
+
+<!-- 04 · Split the job -->
+<section class="slide" data-title="Split the job"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">The fix · split the job</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px;font-size:96px">Geometry, then language.</div>
+  <div class="rowlab rv" style="--d:2;left:150px;top:330px">1 · hand log → letter guess</div>
+  <pre class="log rv" id="s4-log" style="--d:2;left:150px;top:370px"></pre>
+  <div class="rowlab rv" style="--d:3;left:820px;top:330px">2 · tiny classifier · one letter per press</div>
+  <div class="cd rv" id="s4-guess" style="--d:3;left:820px;top:370px"></div>
+  <div class="rowlab rv" style="--d:4;left:820px;top:520px">3 · inkling · fixes the messy text</div>
+  <div class="cd rv" id="s4-fix" style="--d:4;left:820px;top:560px"></div>
+  <div class="mono rv" style="--d:5;left:822px;top:720px;width:960px">The classifier trains in two seconds.<br>Inkling does what language models are good at: <b>fixing messy text</b>.</div>
+  <div class="foot">INKLING KEYS · <span>04</span></div>
+</div></section>
+
+<!-- 05 · Results -->
+<section class="slide" data-title="Results"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Results · 300 sentences from a book it never saw</div>
+  <div class="num rv" style="--d:1;left:140px;top:160px"><span id="s5-n">0</span><span style="font-size:110px;color:var(--dim)"> / 300</span></div>
+  <div class="label rv" style="--d:2;left:150px;top:380px;width:700px">sentences exactly right<br><span class="q">with Inkling. 1 without.</span></div>
+  <pre class="bar rv" id="s5-bars" style="--d:3;left:152px;top:560px"></pre>
+  <div class="rowlab rv" style="--d:2;left:1000px;top:170px">each dot is one sentence · <span class="acc">●</span> exactly right</div>
+  <div class="rowlab rv" style="--d:2;left:1000px;top:220px;color:var(--muted)">classifier only</div>
+  <div class="dots rv" id="s5-clf" style="--d:2;left:1000px;top:250px;width:650px"></div>
+  <div class="rowlab rv" style="--d:3;left:1000px;top:610px;color:var(--muted)">classifier + inkling</div>
+  <div class="dots rv" id="s5-ink" style="--d:3;left:1000px;top:640px;width:650px"></div>
+  <div class="mono rv" style="--d:5;left:152px;top:960px;font-size:26px;color:var(--dim)">simulated hands, not webcam footage · bigger dot = fewer letters wrong</div>
+</div></section>
+
+<!-- 06 · Walkthrough 1 -->
+<section class="slide" data-title="Open the studio"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Walkthrough · <span class="acc">1</span> / 4</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px">Open the studio</div>
+  <div class="cmd rv" style="--d:2;left:150px;top:280px">python3 -I studio/server.py</div>
+  <div class="rv" style="--d:3;left:150px;top:420px;width:640px;display:flex;flex-direction:column;gap:34px">
+    <div class="step"><i>01</i><span>Open <span class="acc" style="font-family:var(--mono)">localhost:8790</span> in Chrome</span></div>
+    <div class="step"><i>02</i><span>Allow the camera</span></div>
+    <div class="step"><i>03</i><span>Both hands on the keys, in view</span></div>
+  </div>
+  <div class="frame rv" style="--d:2;left:880px;top:240px;width:900px;height:563px"><img src="assets/shots/studio-calibrate-full.png" alt="Inkling Keys Studio"></div>
+  <div class="corner" style="left:900px;top:228px">localhost:8790</div>
+  <div class="foot">INKLING KEYS · <span>06</span></div>
+</div></section>
+
+<!-- 07 · Walkthrough 2 -->
+<section class="slide" data-title="Calibrate"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Walkthrough · <span class="acc">2</span> / 4</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px">Calibrate to your hands</div>
+  <div class="rv" style="--d:2;left:150px;top:300px;width:760px;display:flex;flex-direction:column;gap:34px">
+    <div class="step"><i>01</i><span>Type 3+ of the prompted sentences, lowercase, Enter after each</span></div>
+    <div class="step"><i>02</i><span>It fits a keyboard to your hands and camera</span></div>
+    <div class="step"><i>03</i><span>Watch presses read as the right key</span></div>
+    <div class="step"><i>!</i><span class="q">The only time your real keys are used: here the text is known.</span></div>
+  </div>
+  <div class="frame rv" style="--d:2;left:1000px;top:280px;width:780px;height:535px"><img src="assets/shots/studio-calibrate-panel.png" alt="Calibrate panel"></div>
+  <div class="corner" style="left:1020px;top:268px">1 · calibrate</div>
+  <div class="foot">INKLING KEYS · <span>07</span></div>
+</div></section>
+
+<!-- 08 · Walkthrough 3 -->
+<section class="slide" data-title="Type anything"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Walkthrough · <span class="acc">3</span> / 4</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px">Type anything</div>
+  <div class="rv" style="--d:2;left:150px;top:300px;width:760px;display:flex;flex-direction:column;gap:34px">
+    <div class="step"><i>01</i><span>Type a sentence, press Enter</span></div>
+    <div class="step"><i>02</i><span>The <span class="acc">amber line</span> builds live from the video</span></div>
+    <div class="step"><i>03</i><span><b>Video only</b> is the real test</span></div>
+    <div class="step"><i>04</i><span><b>Key timing assist</b> knows <i style="font:inherit;color:inherit">when</i> a key went down, never which</span></div>
+  </div>
+  <div class="frame rv" style="--d:2;left:1060px;top:250px;width:720px;height:562px"><img src="assets/shots/studio-test-panel-full.png" alt="Test panel"></div>
+  <div class="corner" style="left:1080px;top:238px">2 · test</div>
+  <div class="foot">INKLING KEYS · <span>08</span></div>
+</div></section>
+
+<!-- 09 · Walkthrough 4 -->
+<section class="slide" data-title="Ask Inkling"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Walkthrough · <span class="acc">4</span> / 4</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px">Ask Inkling</div>
+  <div class="mono rv" style="--d:2;left:152px;top:250px;width:1500px">Sends your takes’ letter guesses to the fine-tuned model on Kaggle. Answers come back in minutes.</div>
+  <div class="rowlab rv" style="--d:3;left:150px;top:420px">you typed</div>
+  <div class="cd rv" style="--d:3;left:150px;top:455px" id="s9-gold"></div>
+  <div class="rowlab rv" style="--d:4;left:150px;top:580px">hands only</div>
+  <div class="cd amber rv" style="--d:4;left:150px;top:615px" id="s9-guess"></div>
+  <div class="rowlab rv" style="--d:5;left:150px;top:740px">inkling</div>
+  <div class="cd rv" style="--d:5;left:150px;top:775px" id="s9-fix"></div>
+  <div class="mono acc rv" id="s9-e1" style="--d:4;left:1150px;top:628px"></div>
+  <div class="mono rv" id="s9-e2" style="--d:5;left:1150px;top:788px"></div>
+  <div class="mono rv" style="--d:6;left:152px;top:940px;font-size:26px;color:var(--dim)">a real output from the held-out test set · simulated hands</div>
+</div></section>
+
+<!-- 10 · What to expect -->
+<section class="slide" data-title="What to expect"><div class="stage">
+  <div class="kicker rv" style="left:150px;top:100px">Before you try it</div>
+  <div class="label rv" style="--d:1;left:146px;top:150px;font-size:96px">What to expect</div>
+  <div class="rv" style="--d:2;left:150px;top:330px;width:1500px;display:flex;flex-direction:column;gap:40px">
+    <div class="step"><i>01</i><span>Trained on simulated hands. <span class="q">Real webcams are messier; the studio is how we find out by how much.</span></span></div>
+    <div class="step"><i>02</i><span>Spotting presses from video is the hardest part. <span class="q">Key timing assist shows what it costs.</span></span></div>
+    <div class="step"><i>03</i><span>Inkling can invent a fluent sentence <span class="q">when the guesses are very noisy.</span></span></div>
+    <div class="step"><i>04</i><span>Kaggle allows two GPU sessions per account. <span class="q">Jobs can sit in a queue.</span></span></div>
+  </div>
+  <div class="foot">INKLING KEYS · <span>10</span></div>
+</div></section>
+
+<!-- 11 · Try it -->
+<section class="slide" data-title="Try it"><div class="stage">
+  <canvas class="dz" id="hands2" width="240" height="270" style="left:1060px;top:80px;width:800px;height:900px;opacity:.6"></canvas>
+  <div class="kicker rv" style="left:150px;top:230px">Try it</div>
+  <div class="label rv" style="--d:1;left:146px;top:290px;font-size:120px;line-height:1">Type something.<br><span class="acc">See if it gets it.</span></div>
+  <div class="cmd rv" style="--d:2;left:150px;top:600px">python3 -I studio/server.py<span class="cursor">&nbsp;</span></div>
+  <div class="mono rv" style="--d:3;left:152px;top:740px">then <b>localhost:8790</b> · paper: <b>paper/paper.pdf</b></div>
+  <div class="foot">INKLING KEYS · <span>11</span></div>
+</div></section>
+
+<script>
+(() => {
+const slides = [...document.querySelectorAll('.slide')];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const every = (fn, ms) => timers.push(setInterval(fn, ms));
+const clear = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; };
+
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); document.querySelectorAll('.stage').forEach(e => e.style.transform = 'scale(' + s + ')'); }
+
+/* ---------- 8x8 Bayer ordered dither ---------- */
+const B = [0,48,12,60,3,51,15,63,32,16,44,28,35,19,47,31,8,56,4,52,11,59,7,55,40,24,36,20,43,27,39,23,2,50,14,62,1,49,13,61,34,18,46,30,33,17,45,29,10,58,6,54,9,57,5,53,42,26,38,22,41,25,37,21];
+const FG = [232,230,223], AC = [240,163,92], BG = [12,14,16];
+
+/* Two hands from above, MediaPipe's 21 landmarks, in a 240x270 canvas. Right hand thumb on the left. */
+const RIGHT = [[150,250],[120,226],[103,204],[93,186],[86,170],[118,160],[116,128],[115,108],[114,90],[146,154],[147,118],[147,96],[147,76],[171,160],[175,126],[177,104],[179,86],[192,174],[200,146],[204,128],[207,112]];
+const CHAINS = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
+const TIPS = [4,8,12,16,20];
+function handPts(side, press, t){
+  return RIGHT.map(([x,y], i) => {
+    const f = TIPS.findIndex(k => i <= k && i > (k - 4));               // which finger this joint belongs to
+    let dy = Math.sin(t * 1.3 + i * 0.7) * 1.2;                         // idle sway
+    if (f === press && i % 4 !== 1) dy += 9 * ((i % 4 === 0) ? 1 : 0.5); // the pressing finger dips toward the keys
+    x = side < 0 ? 240 - x : x;
+    return [x * 0.5 + (side < 0 ? 0 : 120) - (side < 0 ? 0 : 0), y * 0.62 + 52 + dy];
+  });
+}
+function drawHands(cv, t, press){
+  const W = cv.width, H = cv.height, c = cv.getContext('2d');
+  const off = drawHands.off || (drawHands.off = Object.assign(document.createElement('canvas'), {width: W, height: H}));
+  const o = off.getContext('2d');
+  o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
+  o.lineCap = o.lineJoin = 'round';
+  const hot = [];
+  for (const side of [-1, 1]) {
+    const pr = side < 0 ? press.l : press.r;
+    const p = handPts(side, pr, t + (side < 0 ? 0 : 2));
+    // palm
+    o.fillStyle = 'rgb(0,150,0)'; o.beginPath(); [0,1,5,9,13,17].forEach((k, j) => j ? o.lineTo(...p[k]) : o.moveTo(...p[k])); o.closePath(); o.fill();
+    // bones with soft falloff
+    for (const [w, g] of [[13, 70], [8, 150], [4, 235]]) {
+      o.strokeStyle = `rgb(0,${g},0)`; o.lineWidth = w;
+      for (const ch of CHAINS) { o.beginPath(); ch.forEach((k, j) => j ? o.lineTo(...p[k]) : o.moveTo(...p[k])); o.stroke(); }
+    }
+    if (pr >= 0) hot.push(p[TIPS[pr]]);
+  }
+  // the press: an amber glow under the fingertip going down
+  for (const [x, y] of hot) { const g = o.createRadialGradient(x, y + 4, 0, x, y + 4, 22); g.addColorStop(0, 'rgba(255,0,0,1)'); g.addColorStop(1, 'rgba(255,0,0,0)'); o.fillStyle = g; o.fillRect(x - 24, y - 20, 48, 48); }
+  const src = o.getImageData(0, 0, W, H).data, im = c.createImageData(W, H), d = im.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, th = (B[((y & 7) << 3) | (x & 7)] + .5) / 64;
+    const hand = src[i + 1] / 255, glow = src[i] / 255;
+    const col = glow * .9 > th ? AC : hand * .85 > th ? FG : null;
+    if (col) { d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; }
+  }
+  c.putImageData(im, 0, 0);
+}
+function runHands(id){
+  const cv = $(id); let t = 0, step = 0;
+  const seq = [{l:1,r:-1},{l:-1,r:2},{l:2,r:-1},{l:-1,r:1},{l:-1,r:0},{l:3,r:-1},{l:-1,r:3},{l:1,r:-1}];
+  const tick = () => { t += .12; step++; drawHands(cv, t, seq[Math.floor(step / 3) % seq.length]); };
+  tick(); every(tick, 70);
+}
+
+/* ---------- ascii helpers ---------- */
+const EIGHTHS = ' ▏▎▍▌▋▊▉█';
+const bar = (v, w) => { const n = Math.round(Math.max(0, Math.min(1, v)) * w * 8); return '█'.repeat(Math.floor(n / 8)) + (n % 8 ? EIGHTHS[n % 8] : '') ; };
+function lev(a, b){ const m = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] !== b[j-1])); return m; }
+/* mark the characters of `s` that don't line up with `ref` */
+function diff(s, ref){ const m = lev(s, ref); let i = s.length, j = ref.length; const bad = new Set();
+  while (i > 0 || j > 0) { if (i && j && m[i][j] === m[i-1][j-1] + (s[i-1] !== ref[j-1])) { if (s[i-1] !== ref[j-1]) bad.add(i-1); i--; j--; } else if (i && m[i][j] === m[i-1][j] + 1) { bad.add(i-1); i--; } else j--; }
+  return [...s].map((ch, k) => bad.has(k) ? `<span class="x">${esc(ch)}</span>` : esc(ch)).join(''); }
+const cer = (s, ref) => { const m = lev(s, ref); return m[s.length][ref.length] / ref.length; };
+function typeInto(el, html, ms){ // type plain text, then swap in the marked-up version
+  const plain = html.replace(/<[^>]+>/g, '').replace(/&lt;/g,'<').replace(/&amp;/g,'&'); let k = 0; el.textContent = '';
+  const step = () => { k++; el.textContent = plain.slice(0, k); if (k < plain.length) later(step, ms); else el.innerHTML = html; }; later(step, 500);
+}
+
+/* ---------- per-slide entrances ---------- */
+const PIPE = [
+  '┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐',
+  '│  HANDS   │───▶│ PRESSES  │───▶│ LETTERS  │───▶│ INKLING  │───▶│ SENTENCE │',
+  '└──────────┘    └──────────┘    └──────────┘    └──────────┘    └──────────┘',
+  '  webcam +        which           keyboard        fine-tuned      what you',
+  '  MediaPipe       finger moved    fitted to you   on Kaggle       meant'];
+const ENTER = {
+  1(){ runHands('hands'); },
+  2(){ const el = $('pipe'); let n = 0; const cols = PIPE[0].length;
+       const step = () => { n += 3; el.innerHTML = PIPE.map((l, r) => { let s = esc(l.slice(0, n)); if (r < 3) s = s.replace(/LETTERS|INKLING/g, w => `<span class="acc">${w}</span>`); return s; }).join('\n'); if (n < cols) later(step, 16); };
+       step(); },
+  3(){ const ev = IK.sustain.ev, el = $('s3-log'); let k = 0; el.innerHTML = '';
+       const cell = e => { const [f, x, y, g] = e.split(' '); return `<span class="k">${f}</span> ${x} ${y} ${g}`; };
+       const step = () => { k++; const shown = ev.slice(0, k).map(cell); const rows = [];
+         for (let r = 0; r < shown.length; r += 8) rows.push(shown.slice(r, r + 8).join('   '));
+         el.innerHTML = rows.join('\n'); if (k < ev.length) later(step, 45); }; later(step, 500); },
+  4(){ const ex = IK.sustain, el = $('s4-log');
+       const lines = ex.ev.slice(0, 9).map((e, i) => { const [f, x, y, g] = e.split(' '); return `<span class="k">${f}</span>  ${x.padStart(2)} ${y.padStart(2)}  +${g}   → <span class="k">${esc(ex.guess[i] === ' ' ? '␣' : (ex.guess[i] || ''))}</span>`; });
+       let k = 0; el.innerHTML = ''; const step = () => { k++; el.innerHTML = lines.slice(0, k).join('\n') + (k < lines.length ? '' : '\n<span style="color:var(--dim)">… ' + (ex.ev.length - 9) + ' more</span>'); if (k < lines.length) later(step, 110); }; later(step, 300);
+       typeInto($('s4-guess'), diff(ex.guess, ex.text), 28); $('s4-guess').classList.add('amber');
+       $('s4-fix').textContent = ''; later(() => typeInto($('s4-fix'), esc(ex.text), 28), 1300); },
+  5(){ const fill = (id, arr, delay) => { const el = $(id); el.innerHTML = '';
+         const spans = arr.map(c => { const s = document.createElement('span'); s.textContent = '·'; el.appendChild(s); return [s, c]; });
+         spans.forEach(([s, c], i) => later(() => { if (c === 0) { s.textContent = '●'; s.className = 'hit'; } else s.textContent = c < .1 ? '•' : c < .25 ? '∙' : '·'; }, delay + i * 6)); };
+       fill('s5-clf', IK.clf, 300); fill('s5-ink', IK.ink, 900);
+       const n = $('s5-n'); let v = 0; const target = IK.ink.filter(c => c === 0).length; const step = () => { v = Math.min(target, v + 3); n.textContent = v; if (v < target) later(step, 22); }; later(step, 900);
+       const rows = [['letters wrong', .194, .150], ['words wrong', .612, .246]];
+       const W = 16, sc = v => v / .7;  // 70% = full width
+       $('s5-bars').innerHTML = rows.map(([l, a, b]) => `<span style="color:var(--dim)">${l}</span>\n<span style="color:var(--muted)">${bar(sc(a), W).padEnd(W + 1, ' ')}${(a*100).toFixed(1).padStart(5)}%</span> <span style="color:var(--dim)">classifier</span>\n<span class="acc">${bar(sc(b), W).padEnd(W + 1, ' ')}${(b*100).toFixed(1).padStart(5)}%</span> <span style="color:var(--dim)">+ inkling</span>`).join('\n\n'); },
+  9(){ const ex = IK.arm; $('s9-gold').textContent = ex.text;
+       typeInto($('s9-guess'), diff(ex.guess, ex.text), 30);
+       $('s9-fix').textContent = ''; later(() => typeInto($('s9-fix'), esc(ex.text), 30), 1400);
+       const m = lev(ex.guess, ex.text), n = m[ex.guess.length][ex.text.length];
+       $('s9-e1').textContent = `${n} of ${ex.text.length} letters wrong`; $('s9-e2').textContent = '0 wrong'; },
+  11(){ runHands('hands2'); },
+};
+
+window.show = function(i){
+  i = Math.max(0, Math.min(slides.length - 1, i)); clear();
+  slides.forEach((s, n) => s.classList.toggle('on', n === i)); window.current = i;
+  (ENTER[i + 1] || (() => {}))();
+};
+addEventListener('resize', fit); fit();
+if (window.parent === window) addEventListener('keydown', e => {  // standalone only; inside the studio, the studio drives show()
+ if (e.key === 'ArrowRight' || e.key === ' ') show((window.current || 0) + 1); if (e.key === 'ArrowLeft') show((window.current || 0) - 1); });
+show(0);
+})();
+</script>
+</body>
+</html>

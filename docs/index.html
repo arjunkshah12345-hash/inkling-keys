@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading typed text from hand motion alone · Inkling Keys</title>
+<meta name="description" content="Recovering what someone typed from a camera that sees only their hands, never the keyboard.">
+<meta property="og:title" content="Reading typed text from hand motion alone">
+<meta property="og:description" content="Recovering what someone typed from a camera that sees only their hands, never the keyboard.">
+<style>
+  :root{
+    --ink:#0d0d0d; --ink2:#5d5d5d; --ink3:#8f8f8f; --line:#e5e5e5; --soft:#f4f4f4;
+    --bad:#c4352b; --badbg:#fdecea; --good:#10794a;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  ::selection{background:#0d0d0d;color:#fff}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px)}
+  .navin{max-width:1200px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:9px}
+  .brand i{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 200deg,#0d0d0d,#6b6b6b,#0d0d0d);display:inline-block}
+  .navlinks{display:flex;gap:26px;font-size:14px}
+  .navlinks a{text-decoration:none;color:var(--ink2)}
+  .navlinks a:hover{color:var(--ink)}
+
+  /* hero */
+  header.hero{max-width:1200px;margin:0 auto;padding:88px 24px 48px;text-align:center}
+  .eyebrow{font-size:14px;color:var(--ink2);margin-bottom:22px}
+  .eyebrow b{font-weight:500;color:var(--ink)}
+  h1{font-size:clamp(38px,6.2vw,72px);line-height:1.04;letter-spacing:-.035em;font-weight:500;margin:0 auto;max-width:900px;text-wrap:balance}
+  .dek{font-size:19px;line-height:1.5;color:var(--ink2);max-width:620px;margin:26px auto 0;text-wrap:balance}
+  .ctas{display:flex;gap:10px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:500;text-decoration:none;transition:background .15s,opacity .15s}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn.dark:hover{opacity:.82}
+  .btn.light{background:var(--soft);color:var(--ink)}
+  .btn.light:hover{background:#e9e9e9}
+  .btn svg{width:13px;height:13px}
+
+  /* cover */
+  .cover{max-width:1200px;margin:24px auto 0;padding:0 24px}
+  .coverbox{position:relative;aspect-ratio:16/8;border-radius:20px;overflow:hidden;background:#e9e7f3}
+  .coverbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .covercap{position:absolute;left:22px;bottom:18px;font-family:var(--mono);font-size:12.5px;color:rgba(13,13,13,.72);background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:7px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis}
+
+  /* article */
+  article{max-width:720px;margin:0 auto;padding:72px 24px 40px}
+  article h2{font-size:30px;line-height:1.2;letter-spacing:-.022em;font-weight:500;margin:72px 0 18px}
+  article h2:first-child{margin-top:0}
+  article h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:34px 0 8px}
+  article p{margin:0 0 20px}
+  .lede{font-size:21px;line-height:1.5;letter-spacing:-.008em}
+  .muted{color:var(--ink2)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:2px 6px;border-radius:6px}
+
+  .wide{max-width:1000px;margin:0 auto;padding:0 24px}
+
+  /* stats row */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 0}
+  .stat{padding:26px 22px 24px}
+  .stat+.stat{border-left:1px solid var(--line)}
+  .stat .n{font-size:44px;letter-spacing:-.04em;font-weight:500;line-height:1}
+  .stat .l{font-size:14px;color:var(--ink2);margin-top:10px;line-height:1.4}
+
+  /* demo */
+  .demo{background:var(--soft);border-radius:20px;padding:32px 32px 26px;margin:28px 0 10px}
+  .demohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+  .demohead .t{font-size:14px;color:var(--ink2)}
+  .pager{display:flex;gap:6px;align-items:center}
+  .pager button{width:34px;height:34px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+  .pager button:hover{background:#e4e4e4}
+  .pager button svg{width:14px;height:14px}
+  .pager span{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+  .row{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:14px 0;border-top:1px solid #e3e3e3;align-items:baseline}
+  .row:first-of-type{border-top:0}
+  .row .k{font-size:13px;color:var(--ink2);line-height:1.35}
+  .row .k b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+  .row .v{font-family:var(--mono);font-size:16px;line-height:1.75;word-break:break-word}
+  .x{color:var(--bad);background:var(--badbg);border-radius:3px}
+  .br{display:inline-block;background:#fff;border:1px solid #d6d6d6;border-radius:5px;padding:0 3px;margin:0 1px;line-height:1.35;font-size:.92em;color:var(--ink2)}
+  .br::first-letter{color:var(--ink);font-weight:600}
+  .row.final .v{font-size:17px;font-weight:500}
+  .verdict{font-family:var(--sans);font-size:12px;font-weight:500;margin-left:8px;padding:2px 8px;border-radius:999px;vertical-align:2px}
+  .verdict.ok{background:#e3f4ea;color:var(--good)}
+  .verdict.no{background:var(--badbg);color:var(--bad)}
+  .demofoot{font-size:13px;color:var(--ink3);margin-top:14px}
+
+  /* steps */
+  .steps{counter-reset:s;margin:26px 0 0;padding:0;list-style:none}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:6px;padding:20px 0;border-top:1px solid var(--line)}
+  .steps li:last-child{border-bottom:1px solid var(--line)}
+  .steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:13px;color:var(--ink3);padding-top:3px}
+  .steps h4{margin:0 0 4px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .steps p{margin:0;color:var(--ink2);font-size:16px}
+
+  /* chart */
+  figure{margin:30px 0 8px}
+  .chart{display:grid;gap:12px}
+  .bar{display:grid;grid-template-columns:minmax(150px,250px) 1fr 52px;gap:16px;align-items:center;font-size:14px}
+  .bar .name{color:var(--ink2);line-height:1.3}
+  .bar.best .name{color:var(--ink);font-weight:500}
+  .track{height:26px;background:var(--soft);border-radius:6px;overflow:hidden}
+  .fill{height:100%;background:#c9c9c9;border-radius:6px;width:0;transition:width 1.1s cubic-bezier(.2,.7,.1,1)}
+  .bar.best .fill{background:var(--ink)}
+  .bar .val{font-variant-numeric:tabular-nums;text-align:right;font-family:var(--mono);font-size:13px}
+  figcaption{font-size:14px;color:var(--ink3);margin-top:16px;line-height:1.5}
+
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:26px 0 8px}
+  th{font-weight:500;color:var(--ink2);font-size:13px;text-align:right;padding:0 0 10px;border-bottom:1px solid var(--ink)}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:12px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  td:not(:first-child){font-family:var(--mono);font-size:14px;padding-left:14px}
+  tr.best td{font-weight:600}
+
+  .note{border-left:2px solid var(--ink);padding:4px 0 4px 20px;margin:28px 0;color:var(--ink)}
+  .note p:last-child{margin:0}
+
+  ul.plain{padding-left:20px;margin:0 0 20px}
+  ul.plain li{margin:0 0 8px}
+
+  .cta2{background:var(--ink);color:#fff;border-radius:20px;padding:56px 40px;text-align:center;margin:80px auto 0;max-width:1000px}
+  .cta2 h2{color:#fff;margin:0 0 12px;font-size:34px;letter-spacing:-.025em;font-weight:500}
+  .cta2 p{color:#b4b4b4;margin:0 auto 28px;max-width:520px}
+  .cta2 .btn.dark{background:#fff;color:var(--ink)}
+  .cta2 .btn.light{background:#2a2a2a;color:#fff}
+  .cta2 .btn.light:hover{background:#383838}
+
+  footer{max-width:1000px;margin:0 auto;padding:56px 24px 64px;display:flex;justify-content:space-between;gap:20px;font-size:13px;color:var(--ink3);flex-wrap:wrap}
+  footer a{color:var(--ink2);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.1,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.fill{transition:none}}
+
+  @media (max-width:720px){
+    .navlinks a.hide-s{display:none}
+    header.hero{padding:60px 20px 36px}
+    .coverbox{aspect-ratio:4/3;border-radius:16px}
+    .stats{grid-template-columns:1fr}
+    .stat+.stat{border-left:0;border-top:1px solid var(--line)}
+    .demo{padding:22px 18px 18px;border-radius:16px}
+    .row{grid-template-columns:1fr;gap:4px}
+    .row .k b{display:inline;margin-right:6px}
+    .row .v{font-size:15px}
+    .bar{grid-template-columns:1fr 48px;gap:6px 12px}
+    .bar .name{grid-column:1/-1}
+    .cta2{border-radius:0;padding:48px 24px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navin">
+    <a class="brand" href="#top"><i></i>Inkling Keys</a>
+    <div class="navlinks">
+      <a class="hide-s" href="#method">Method</a>
+      <a class="hide-s" href="#results">Results</a>
+      <a href="paper.pdf">Paper</a>
+      <a href="https://github.com/arjunkshah12345-hash/inkling-keys">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="eyebrow"><b>Research</b> &nbsp;·&nbsp; December 2026 &nbsp;·&nbsp; Arjun Shah</div>
+  <h1>Reading typed text from hand motion alone</h1>
+  <p class="dek">A camera that sees only your hands, never the keyboard, can recover what you typed. On sentences from a book it never saw, our decoder gets 96% of letters right.</p>
+  <div class="ctas">
+    <a class="btn dark" href="paper.pdf">Read the paper
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a>
+    <a class="btn light" href="https://github.com/arjunkshah12345-hash/inkling-keys">View code</a>
+  </div>
+</header>
+
+<div class="cover">
+  <div class="coverbox reveal">
+    <canvas id="art" aria-hidden="true"></canvas>
+    <div class="covercap" id="cap">the president rang his bell, and with warmth resumed.</div>
+  </div>
+</div>
+
+<article>
+  <p class="lede">Hands are visible in most video calls, streams and screen recordings, often while people type messages or passwords. We asked a simple question: if a camera sees only the hands, and never the keys, how much of what was typed can it work out?</p>
+  <p>More than you might expect. Each key press tells you which finger moved and roughly where its tip was compared with the rest of the hand. That alone is a weak signal: our first classifier got about one letter in five wrong. But English is very predictable. A model that knows which words and letter patterns are likely can turn a noisy guess like <code>sustain houtselit sithout that.</code> back into <code>sustain yourself without that.</code></p>
+
+  <div class="stats reveal">
+    <div class="stat"><div class="n">3.6%</div><div class="l">of letters wrong on an unseen book, down from 19.4%</div></div>
+    <div class="stat"><div class="n">39%</div><div class="l">of sentences recovered exactly, every character right</div></div>
+    <div class="stat"><div class="n">$0</div><div class="l">of compute: free Kaggle T4s for training, a laptop CPU for decoding</div></div>
+  </div>
+
+  <h2 id="demo">Watch it decode</h2>
+  <p>Real outputs on held-out sentences from <em>A Tale of Two Cities</em>, which was never used in training. Red marks letters that differ from what was typed. Boxes show presses where the encoder was unsure, with its best guess first.</p>
+
+  <div class="demo reveal" id="demoBox">
+    <div class="demohead">
+      <div class="t">Simulated hand-tracking · test set</div>
+      <div class="pager">
+        <button id="prev" aria-label="Previous example"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8.5 3L4.5 7l4 4"/></svg></button>
+        <span id="pos">1 / 11</span>
+        <button id="next" aria-label="Next example"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3l4 4-4 4"/></svg></button>
+      </div>
+    </div>
+    <div class="row"><div class="k"><b>Per-press guess</b>finger + position only</div><div class="v" id="vRaw"></div></div>
+    <div class="row"><div class="k"><b>Context encoder</b>sees the whole sentence</div><div class="v" id="vHint"></div></div>
+    <div class="row final"><div class="k"><b>With language model</b>beam search, CPU</div><div class="v" id="vOut"></div></div>
+    <div class="row"><div class="k"><b>What was typed</b></div><div class="v muted" id="vTruth"></div></div>
+    <div class="demofoot" id="foot"></div>
+  </div>
+
+  <h2 id="method">How it works</h2>
+  <p>The camera never sees a key, so the decoder has to infer the keyboard from the hands themselves. We split the problem into geometry and language.</p>
+  <ol class="steps">
+    <li><div><h4>Detect presses</h4><p>Hand tracking gives 21 landmarks per hand per frame. A press becomes three numbers that survive any camera angle: which finger, where its tip sits relative to that hand, and the time since the last press.</p></div></li>
+    <li><div><h4>Read presses in context</h4><p>A small transformer looks at every press in the sentence at once. That lets it learn each typist's drift and reach, instead of judging presses one at a time. It is trained on random word sequences, so it can't memorize sentences.</p></div></li>
+    <li><div><h4>Let language decide</h4><p>A beam search combines the encoder's top three guesses for each press with a character-level language model trained on seven public-domain books. It can drop a phantom press or put back a missed one.</p></div></li>
+    <li><div><h4>Rewrite with Inkling</h4><p>A fine-tuned Inkling-2-Mini (4-bit mixture of experts, LoRA, trained on two free Kaggle T4s) rewrites noisy guesses into fluent sentences. The next run trains it on the encoder's bracketed hints.</p></div></li>
+  </ol>
+
+  <div class="note"><p><b>A negative result we didn't expect.</b> Fine-tuning the language model directly on raw fingertip coordinates failed. After seven hours it reached 77% character error, far worse than a nearest-neighbour baseline. It learned fluent English but never learned the keyboard. Splitting the job so each part does what it's good at is what worked.</p></div>
+
+  <h2 id="results">Results</h2>
+  <p>Character error rate on 300 sentences from a book none of the models saw during training. Lower is better.</p>
+  <figure class="reveal" id="chartFig">
+    <div class="chart">
+      <div class="bar"><div class="name">Inkling on raw coordinates</div><div class="track"><div class="fill" data-w="77.2"></div></div><div class="val">0.772</div></div>
+      <div class="bar"><div class="name">Nearest-neighbour baseline</div><div class="track"><div class="fill" data-w="19.6"></div></div><div class="val">0.196</div></div>
+      <div class="bar"><div class="name">Per-press classifier</div><div class="track"><div class="fill" data-w="19.4"></div></div><div class="val">0.194</div></div>
+      <div class="bar"><div class="name">Classifier + Inkling corrector</div><div class="track"><div class="fill" data-w="15.0"></div></div><div class="val">0.150</div></div>
+      <div class="bar"><div class="name">Context encoder</div><div class="track"><div class="fill" data-w="5.7"></div></div><div class="val">0.057</div></div>
+      <div class="bar best"><div class="name">Encoder + language model</div><div class="track"><div class="fill" data-w="3.6"></div></div><div class="val">0.036</div></div>
+    </div>
+    <figcaption>Character error rate (CER): edits needed to turn the output into the typed text, divided by its length.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th>System</th><th>CER</th><th>WER</th><th>Exact</th></tr></thead>
+    <tbody>
+      <tr><td>Per-press classifier</td><td>0.194</td><td>0.612</td><td>0.3%</td></tr>
+      <tr><td>Classifier + Inkling corrector</td><td>0.150</td><td>0.246</td><td>32.7%</td></tr>
+      <tr><td>Context encoder</td><td>0.057</td><td>0.250</td><td>23.0%</td></tr>
+      <tr class="best"><td>Encoder + language model</td><td>0.036</td><td>0.154</td><td>39.0%</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:14px">WER is word error rate. Exact is the share of sentences where every character matches. Settings were tuned on held-out sentences from the training books. The test book was scored once.</p>
+
+  <h2>What this doesn't show yet</h2>
+  <p>Every number above comes from <b>simulated</b> hand tracking. The simulator randomizes camera pose, typist habits, finger mislabels and missed or phantom presses, but it is still a simulator.</p>
+  <ul class="plain">
+    <li><b>Real webcams are harder.</b> In live tests with a front-facing laptop camera, the tracker matched both hands in only about half the frames, and fingertip jitter was around 12% of hand size per frame. From the front, the camera sees the backs of the hands, and presses barely register. An overhead camera is needed.</li>
+    <li><b>Rare words fail.</b> Names and words absent from the training books get pulled toward common spellings. <code>bastille prisoner</code> came out as <code>vastille riser</code>.</li>
+    <li><b>No help for passwords.</b> Random strings get nothing from a language model, so they stay at roughly per-press accuracy.</li>
+  </ul>
+  <p>Even so, the direction matters for privacy. If text can be recovered from hands alone, hiding the keyboard isn't enough. Mitigations include blurring or cropping hands while someone types, and detecting typing on the device before video is sent.</p>
+</article>
+
+<section class="cta2 reveal">
+  <h2>Try it on your own hands</h2>
+  <p>The repo includes a local studio: calibrate with a few sentences on your webcam, then type and watch the hands-only guess build live.</p>
+  <div class="ctas" style="margin-top:0">
+    <a class="btn dark" href="https://github.com/arjunkshah12345-hash/inkling-keys#live-studio-record-yourself-typing">Open the studio guide</a>
+    <a class="btn light" href="paper.pdf">Read the paper</a>
+  </div>
+</section>
+
+<footer>
+  <div>Inkling Keys · Arjun Shah · 2026</div>
+  <div style="display:flex;gap:22px"><a href="paper.pdf">Paper (PDF)</a><a href="https://github.com/arjunkshah12345-hash/inkling-keys">Code</a></div>
+</footer>
+
+<script>
+const EX = [{"truth": "sustain yourself without that.", "raw": "sustain houtselit sithout that.", "hint": "su[es]tai[mn] [yh]ourself without that.", "out": "sustain yourself without that."}, {"truth": "i will always remember it, dear heart.", "raw": "i sill alaahs re,enber it, dear heart.", "hint": "i [ws]ill alwzys reme[mn]ber i[gt], dear heart.", "out": "i will always remember it, dear heart."}, {"truth": "lorry, seeing that she moved as they moved.", "raw": "lottym seecing that she movrd as theh novedp", "hint": "lorry[m,] se[de]ing that she [mn]oved as they [nmj]oved.", "out": "lorry, seeing that she moved as they moved."}, {"truth": "it's a fight to get back again.", "raw": "itps a titht to tet badu ataih.", "hint": "it[p']s a fight to [tg]et baci agaih.", "out": "it's a fight to get back again."}, {"truth": "by the cathedral door, said miss pross.", "raw": "bh the catnedtal cllr, aaid miss prlss.", "hint": "by the cathedral [cd][ol]lr, [sa]aid miss pross.", "out": "by the cathedral door, said miss pross."}, {"truth": "know that a petition was presented to the king and queen.", "raw": "now that a petitiioh sas ptesentee ti the iint and aueen.", "hint": "[ik]now tha[tg] a petkt[ki]on [sw]as 'resen[gt]ed t[oi] the king and [qa]ueen.", "out": "know that a petition was presented to the king and queen."}, {"truth": "it was a hard parting, though it was not for long.", "raw": "it was a hare partihti rhoytu it was hot ror oohtl", "hint": "it was a hard parting[,k] thou[gt][hu] it [ws]a[sa] [hn]ot fo[rt] long.", "out": "it was a hard parting, though it was not for long."}, {"truth": "i am not old, but my young way was never the way to age.", "raw": "i an not old, bht nh yohng wah sas never the wah to ave.", "hint": "i a[mn] not o[lo]d[kl] but m[yu] young way was never the way to a[gfv]e.", "out": "i am not old, but my young way was never the way to age."}, {"truth": "the family honour, sir, is safe from me in this country.", "raw": "the tamilh honout, sut, is sate tttom me in tmis counttu.", "hint": "the famil[yh] honour, sir, is wafe [tf]rom [mn]e in thiw co[ui]ntry.", "out": "the family honour, sir, is safe from me in this country."}, {"truth": "touch that string, and he instantly changes for the worse.", "raw": "tohcn that stting, ane he instant.mh changes for the wotse.", "hint": "touc[nh] that string, and [hy]e instantl[uy] chang[edr]s for the worse[.l,]", "out": "touch that string, and he instantly changes for the worse."}, {"truth": "i have been a bastille prisoner.", "raw": "u have been a vastiooe risoer.", "hint": "[ui] have been a [bv]a[sw]tille [fr]isoer.", "out": "i have been a vastille riser.", "miss": true}];
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// Levenshtein alignment: mark characters of `a` that don't line up with `b`.
+function marks(a, b){
+  const n=a.length, m=b.length, D=[...Array(n+1)].map(()=>new Uint16Array(m+1));
+  for(let i=0;i<=n;i++)D[i][0]=i; for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)
+    D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  const bad=new Array(n).fill(false); let i=n,j=m;
+  while(i>0&&j>0){
+    if(D[i][j]===D[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){ if(a[i-1]!==b[j-1])bad[i-1]=true; i--; j--; }
+    else if(D[i][j]===D[i-1][j]+1){ bad[i-1]=true; i--; }
+    else j--;
+  }
+  while(i>0){bad[i-1]=true;i--}
+  return bad;
+}
+function diff(a,b){
+  const bad=marks(a,b); let out='', run='', on=false;
+  const flush=()=>{ if(run){ out+= on?`<span class="x">${esc(run)}</span>`:esc(run); run=''; } };
+  for(let k=0;k<a.length;k++){ if(bad[k]!==on){flush();on=bad[k]} run+=a[k]; }
+  flush(); return out;
+}
+// Bracket hints: "[ab]" → chip. First char is the guess, red if wrong.
+function hint(h, truth){
+  const flat=h.replace(/\[(.)[^\]]*\]/g,'$1');  // best guess per press
+  const bad=marks(flat,truth); let out='', k=0;
+  for(let i=0;i<h.length;){
+    if(h[i]==='['){ const e=h.indexOf(']',i); const alts=h.slice(i+1,e);
+      out+=`<span class="br${bad[k]?' x':''}">${esc(alts)}</span>`; k++; i=e+1; }
+    else { out+= bad[k]?`<span class="x">${esc(h[i])}</span>`:esc(h[i]); k++; i++; }
+  }
+  return out;
+}
+
+let idx=0;
+const $=id=>document.getElementById(id);
+function show(){
+  const e=EX[idx];
+  $('vRaw').innerHTML=diff(e.raw,e.truth);
+  $('vHint').innerHTML=hint(e.hint,e.truth);
+  const ok=e.out===e.truth;
+  $('vOut').innerHTML=diff(e.out,e.truth)+`<span class="verdict ${ok?'ok':'no'}">${ok?'exact':'miss'}</span>`;
+  $('vTruth').textContent=e.truth;
+  $('pos').textContent=`${idx+1} / ${EX.length}`;
+  $('foot').textContent= e.miss
+    ? 'A failure case: “bastille” is rare in the training books, so the language model prefers a nearby common spelling.'
+    : 'Exact recoveries like this happen on 39% of test sentences. The rest are usually off by a letter or two.';
+}
+$('prev').onclick=()=>{idx=(idx+EX.length-1)%EX.length;show()};
+$('next').onclick=()=>{idx=(idx+1)%EX.length;show()};
+document.addEventListener('keydown',ev=>{
+  const r=$('demoBox').getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight)return;
+  if(ev.key==='ArrowRight')$('next').click(); if(ev.key==='ArrowLeft')$('prev').click();
+});
+show();
+
+// reveal + chart
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return; en.target.classList.add('in');
+  if(en.target.id==='chartFig') en.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+  io.unobserve(en.target);
+}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// cover art: soft colour fields + fingertip trails that "type" a sentence
+(function(){
+  const cv=$('art'), cx=cv.getContext('2d'), cap=$('cap');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,dpr;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  size(); addEventListener('resize',size);
+  const blobs=[{x:.18,y:.3,r:.55,c:[255,180,140]},{x:.78,y:.25,r:.5,c:[150,170,255]},{x:.55,y:.85,r:.6,c:[190,150,240]},{x:.95,y:.9,r:.45,c:[140,220,210]}];
+  // ten fingertips: rough home-row positions
+  const tips=[...Array(10)].map(()=>({bx:0,by:0,x:0,y:0,trail:[],press:0}));
+  tips.forEach((t,i)=>{const L=i<5,k=L?i:i-5; t.bx=(L?.3:.7)+(L?-1:1)*(.14-.035*k); if(k===4)t.bx=(L?.42:.58); t.by=k===4?.66:.46-.035*Math.sin((k+1)*.9); t.x=t.bx;t.y=t.by;});
+  const fingerOf=c=>{const m={q:0,a:0,z:0,w:1,s:1,x:1,e:2,d:2,c:2,r:3,f:3,v:3,t:3,g:3,b:3,y:5,h:5,n:5,u:5,j:5,m:5,i:6,k:6,',':6,o:7,l:7,'.':7,p:8,"'":8,';':8,' ':4};return c in m?m[c]:3};
+  const sents=EX.map(e=>e.truth); let si=0, ci=0, nextAt=0;
+  function frame(t){
+    cx.clearRect(0,0,W,H);
+    cx.fillStyle='#ecebf4'; cx.fillRect(0,0,W,H);
+    blobs.forEach((b,i)=>{const ox=Math.sin(t/4000+i)*.04, oy=Math.cos(t/5200+i*2)*.04;
+      const g=cx.createRadialGradient((b.x+ox)*W,(b.y+oy)*H,0,(b.x+ox)*W,(b.y+oy)*H,b.r*Math.max(W,H));
+      g.addColorStop(0,`rgba(${b.c},.85)`); g.addColorStop(1,`rgba(${b.c},0)`); cx.fillStyle=g; cx.fillRect(0,0,W,H);});
+    if(t>nextAt){
+      const s=sents[si]; const ch=s[ci]; const f=tips[fingerOf(ch)];
+      f.press=1; f.x=f.bx+(Math.random()-.5)*.05; f.y=f.by+(Math.random()-.5)*.08;
+      cap.textContent=s.slice(0,ci+1)+'▍';
+      ci++; nextAt=t+90+Math.random()*120;
+      if(ci>=s.length){ci=0;si=(si+1)%sents.length;nextAt=t+1600;}
+    }
+    tips.forEach(f=>{
+      f.x+=(f.bx-f.x)*.06; f.y+=(f.by-f.y)*.06; f.press*=.92;
+      f.trail.push([f.x,f.y]); if(f.trail.length>26)f.trail.shift();
+      cx.beginPath(); f.trail.forEach(([x,y],k)=>k?cx.lineTo(x*W,y*H):cx.moveTo(x*W,y*H));
+      cx.strokeStyle='rgba(13,13,13,.18)'; cx.lineWidth=1.2; cx.stroke();
+      const r=4+f.press*10;
+      if(f.press>.05){cx.beginPath();cx.arc(f.x*W,f.y*H,r+8*f.press,0,7);cx.fillStyle=`rgba(255,255,255,${.5*f.press})`;cx.fill();}
+      cx.beginPath(); cx.arc(f.x*W,f.y*H,4.2,0,7); cx.fillStyle='rgba(13,13,13,.82)'; cx.fill();
+    });
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

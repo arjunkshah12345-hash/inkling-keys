@@ -1,0 +1,90 @@
+[
+  {
+    "t": "01 · Reading your hands",
+    "n": "Into the lens. Let the hands on screen do the work.",
+    "p": [
+      "What if a camera could tell what you typed without ever seeing the keyboard?",
+      "This is Inkling Keys. It watches only your hands, and a fine-tuned <b>Inkling-2</b>, trained on free Kaggle GPUs, works out the sentence."
+    ]
+  },
+  {
+    "t": "02 · The idea",
+    "n": "Walk the pipeline left to right.",
+    "p": [
+      "Here's the pipeline. The webcam tracks your hands. We spot each press: which finger went down, and where.",
+      "Each press becomes a best-guess letter, from where the fingertip was <b>relative to your knuckles</b>. Then Inkling turns those noisy letters into the sentence you meant."
+    ]
+  },
+  {
+    "t": "03 · The first try failed",
+    "n": "Own it. This is the honest part.",
+    "p": [
+      "My first try was the obvious one: give Inkling the raw finger positions and let it learn.",
+      "Seven hours of training later, <b>77% of letters were wrong</b>. I typed 'sustain yourself without that.' It wrote 'i have been summoned to london.' Fluent English, unrelated to my hands."
+    ]
+  },
+  {
+    "t": "04 · Split the job",
+    "n": "Slow down on 'geometry, then language'.",
+    "p": [
+      "So I split the job. <b>Geometry, then language.</b>",
+      "A tiny classifier, which trains in two seconds, turns each press into a letter. It gets plenty wrong. Then Inkling does what language models are good at: <b>fixing messy text</b>."
+    ]
+  },
+  {
+    "t": "05 · Results",
+    "n": "Let the dots fill before you speak the number.",
+    "p": [
+      "On three hundred sentences from a book it never saw, the classifier alone gets <b>one</b> sentence exactly right.",
+      "With Inkling correcting it, <b>98</b>. Words wrong drop from 61% to 25%.",
+      "One caveat: these are simulated hands, not webcam footage."
+    ]
+  },
+  {
+    "t": "06 · Walkthrough: open the studio",
+    "n": "Point at the command.",
+    "p": [
+      "You can try it. Run the studio server, open localhost 8790 in Chrome, and allow the camera.",
+      "Get both hands on the keyboard and in view."
+    ]
+  },
+  {
+    "t": "07 · Walkthrough: calibrate",
+    "n": "",
+    "p": [
+      "First, calibrate. Type three or more of the prompted sentences, and press Enter after each.",
+      "It fits a keyboard to your hands and your camera. This is the only time your real keys are used, because here the text is known."
+    ]
+  },
+  {
+    "t": "08 · Walkthrough: type anything",
+    "n": "Emphasise 'video only'.",
+    "p": [
+      "Then type anything and press Enter. The amber line is the hands-only guess, built live from the video.",
+      "<b>Video only</b> is the real test. Key timing assist knows when a key went down, but never which key."
+    ]
+  },
+  {
+    "t": "09 · Walkthrough: ask Inkling",
+    "n": "Read the three lines out.",
+    "p": [
+      "Finally, Ask Inkling sends your takes to the fine-tuned model on Kaggle. Answers come back in minutes.",
+      "Here's a real one from the test set. Hands only: 'tive me hohr arm, mh love.' Four letters wrong. Inkling: 'give me your arm, my love.' <b>Exactly right.</b>"
+    ]
+  },
+  {
+    "t": "10 · What to expect",
+    "n": "Lean in. This builds trust.",
+    "p": [
+      "What to expect: it was trained on simulated hands, and real webcams are messier. The studio is how we find out by how much.",
+      "Spotting presses from video is the hardest part. And when the guesses are very noisy, Inkling can invent a fluent sentence."
+    ]
+  },
+  {
+    "t": "11 · Try it",
+    "n": "Back to the lens, relaxed.",
+    "p": [
+      "So type something, and see if it gets it. The paper and the code are in the repo."
+    ]
+  }
+]
