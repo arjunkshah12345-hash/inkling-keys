@@ -4,68 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inkling Keys Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0e10; --panel: #15171a; --panel2: #1b1e22; --line: #262a30; --text: #e8e6e1; --mute: #8b8f96;
-    --hands: #f0b45a; --ink: #5fd0c0; --bad: #e86a5f; --left: #f0b45a; --right: #7aa7ff;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --ink: #000; --ink2: #5d5d5d; --ink3: #8f8f8f; --line: #ececec; --soft: rgba(0,0,0,.04); --soft2: rgba(0,0,0,.08);
+    --hands: #3d5bd9; --good: #10794a; --bad: #c4352b; --warn: #a15c00;
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.22,1,.36,1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, system-ui, sans-serif; }
-  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .01em; }
-  header h1 span { color: var(--mute); font-weight: 400; }
-  .pills { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
-  .pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--panel2); color: var(--mute); border: 1px solid var(--line); }
-  .pill.ok { color: var(--ink); border-color: #2c4c47; } .pill.warn { color: var(--hands); border-color: #4d3c22; } .pill.bad { color: var(--bad); border-color: #4d2a27; }
-  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: 18px; padding: 18px 22px; }
-  .stage { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); }
+  body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.5 var(--font); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #000; color: #fff; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 32px; background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+  header h1 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -.02em; }
+  header h1 svg { width: 22px; height: 22px; }
+  header h1 span { color: var(--ink3); font-weight: 400; font-size: 15px; letter-spacing: -.01em; }
+  .pills { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border-radius: 40px; font-size: 13px; font-weight: 500; background: var(--soft); color: var(--ink2); transition: background .3s, color .3s; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c8c8c8; transition: background .3s; }
+  .pill.ok { color: var(--ink); } .pill.ok::before { background: #22a06b; box-shadow: 0 0 0 3px rgba(34,160,107,.15); }
+  .pill.warn { color: var(--ink); } .pill.warn::before { background: #e0a100; box-shadow: 0 0 0 3px rgba(224,161,0,.15); }
+  .pill.bad { color: var(--bad); } .pill.bad::before { background: var(--bad); box-shadow: 0 0 0 3px rgba(196,53,43,.15); }
+  .intro { text-align: center; padding: 40px 32px 8px; }
+  .intro .lab { font-size: 14px; margin-bottom: 14px; }
+  .intro h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 500; letter-spacing: -.02em; line-height: 1.08; margin: 0; }
+  .intro p { color: var(--ink2); max-width: 560px; margin: 14px auto 0; }
+  main { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); gap: 24px; padding: 28px 32px 64px; }
+  .stage { position: relative; background: #0b0b0c; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); border-radius: inherit; }
   .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
-  .stage video { opacity: .85; }
-  .stage .hint { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); text-align: center; padding: 30px; }
-  .stage .rec { position: absolute; top: 12px; left: 12px; font-size: 12px; padding: 3px 9px; border-radius: 6px; background: rgba(232,106,95,.9); color: #fff; display: none; }
-  .stage.recording .rec { display: block; }
-  .controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; color: var(--mute); font-size: 12.5px; flex-wrap: wrap; }
-  select, button, input[type=text] { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
-  button { cursor: pointer; } button:hover { border-color: #3a3f47; } button:disabled { opacity: .45; cursor: default; }
-  button.primary { background: var(--ink); color: #062520; border-color: var(--ink); font-weight: 600; }
-  .live { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 76px; }
-  .live .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin-bottom: 6px; }
-  .stream { font: 20px/1.4 var(--mono); color: var(--hands); word-break: break-all; min-height: 28px; }
+  .stage video { opacity: .9; }
+  .stage .hint { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.72); text-align: center; padding: 40px; font-size: 15px; line-height: 1.6;
+    background: radial-gradient(120% 90% at 20% 0%, #2f49d1 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #46c2d2 0%, transparent 55%), #0b0b0c; }
+  .stage .rec { position: absolute; top: 14px; left: 14px; display: none; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 40px; background: rgba(255,255,255,.92); color: #000; font-size: 12.5px; font-weight: 500; }
+  .stage .rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .stage.recording .rec { display: inline-flex; }
+  .controls { display: flex; gap: 10px; align-items: center; margin-top: 12px; color: var(--ink2); font-size: 13.5px; flex-wrap: wrap; }
+  select, button, input[type=text] { font: inherit; color: var(--ink); }
+  select { appearance: none; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center; border: 0; border-radius: 40px; height: 34px; padding: 0 32px 0 14px; font-size: 13.5px; max-width: 260px; }
+  button { cursor: pointer; height: 34px; padding: 0 16px; border-radius: 40px; border: 0; background: var(--soft); font-size: 13.5px; font-weight: 500; transition: background .2s, transform .2s var(--ease); }
+  button:hover { background: var(--soft2); } button:active { transform: scale(.97); } button:disabled { opacity: .35; cursor: default; transform: none; }
+  button.primary { background: #000; color: #fff; } button.primary:hover { background: #333; }
+  .live { margin-top: 18px; background: #f7f7f7; border-radius: 4px; padding: 18px 20px; min-height: 92px; }
+  .live .label, .lbl { font-size: 13px; color: var(--ink3); margin-bottom: 8px; }
+  .stream { font-size: 24px; line-height: 1.35; color: var(--hands); word-break: break-all; min-height: 32px; letter-spacing: -.01em; }
   .stream .c { display: inline; white-space: pre; }
-  aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .tabs { display: flex; gap: 4px; margin-bottom: 14px; }
-  .tabs button { background: none; border: none; color: var(--mute); padding: 6px 10px; border-radius: 6px; }
-  .tabs button.on { background: var(--panel2); color: var(--text); }
-  .step { display: none; } .step.on { display: block; }
-  .target { font: 19px/1.45 var(--mono); padding: 12px 14px; background: var(--panel2); border-radius: 8px; margin: 10px 0; }
-  .target .done { color: var(--mute); } .target .cur { border-bottom: 2px solid var(--ink); }
-  .typebox { width: 100%; font: 17px var(--mono) !important; padding: 11px 12px !important; }
-  .muted { color: var(--mute); font-size: 12.5px; }
-  .diag { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-  .diag div { background: var(--panel2); border-radius: 7px; padding: 8px 10px; }
-  .diag b { display: block; font-size: 17px; font-weight: 600; }
-  .diag span { font-size: 11.5px; color: var(--mute); }
-  .warnbox { grid-column: 1 / -1; background: #2a1f14 !important; border: 1px solid #4d3c22; color: #f0d2a4; font-size: 13px; line-height: 1.5; padding: 10px 12px !important; }
-  .seg { display: inline-flex; background: var(--panel2); border-radius: 8px; padding: 3px; border: 1px solid var(--line); }
-  .seg button { border: none; background: none; padding: 4px 10px; color: var(--mute); }
-  .seg button.on { background: var(--bg); color: var(--text); }
+  aside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .tabs { display: inline-flex; gap: 2px; background: var(--soft); padding: 3px; border-radius: 40px; margin-bottom: 18px; }
+  .tabs button { background: none; height: 30px; padding: 0 14px; color: var(--ink2); }
+  .tabs button.on { background: #fff; color: #000; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .step { display: none; } .step.on { display: block; animation: in .4s var(--ease); }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .target { font-size: 22px; line-height: 1.4; letter-spacing: -.015em; padding: 14px 0 12px; margin: 8px 0; color: #000; }
+  .target .done { color: #c4c4c4; } .target .cur { box-shadow: inset 0 -2px 0 #000; }
+  .typebox { width: 100%; height: 52px; border: 1px solid #e3e3e3 !important; border-radius: 28px !important; padding: 0 20px !important; font-size: 16px !important; background: #fff; outline: 0; box-shadow: 0 4px 24px rgba(0,0,0,.05); transition: box-shadow .3s, border-color .3s; }
+  .typebox:focus { border-color: #cfcfcf !important; box-shadow: 0 6px 30px rgba(0,0,0,.08); }
+  .typebox::placeholder { color: #9b9b9b; }
+  .muted { color: var(--ink2); font-size: 14px; }
+  .diag { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+  .diag div { background: #f7f7f7; border-radius: 4px; padding: 12px 14px; }
+  .diag b { display: block; font-size: 24px; font-weight: 500; letter-spacing: -.03em; }
+  .diag span { font-size: 12.5px; color: var(--ink2); }
+  .warnbox { grid-column: 1 / -1; background: #fff6e5 !important; color: #6b4300; font-size: 13.5px; line-height: 1.5; }
+  .seg { display: inline-flex; background: var(--soft); border-radius: 40px; padding: 3px; }
+  .seg button { background: none; height: 28px; padding: 0 12px; color: var(--ink2); }
+  .seg button.on { background: #fff; color: #000; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .takes { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; }
-  .take { background: var(--panel2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
-  .take .row { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: baseline; padding: 2px 0; }
-  .take .k { color: var(--mute); font-size: 11.5px; }
-  .take .v { font-family: var(--mono); word-break: break-word; }
-  .take .v.h { color: var(--hands); } .take .v.i { color: var(--ink); }
-  .take .s { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
-  .take .top { display: flex; justify-content: space-between; color: var(--mute); font-size: 11.5px; margin-bottom: 4px; }
-  .msg { white-space: pre-wrap; font-size: 12px; color: var(--mute); margin-top: 8px; font-family: var(--mono); }
-  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .take { background: #f7f7f7; border-radius: 4px; padding: 12px 14px; font-size: 13.5px; animation: in .4s var(--ease); }
+  .take .row { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: baseline; padding: 3px 0; }
+  .take .k { color: var(--ink3); font-size: 12.5px; }
+  .take .v { word-break: break-word; }
+  .take .v.h { color: var(--hands); } .take .v.i { color: #000; font-weight: 500; }
+  .take .s { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  .take .top { display: flex; justify-content: space-between; color: var(--ink3); font-size: 12px; margin-bottom: 6px; }
+  .msg { white-space: pre-wrap; font-size: 12.5px; color: var(--ink2); margin-top: 10px; }
+  .about p { margin: 0 0 12px; } .about b { color: #000; font-weight: 500; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; padding: 20px; } header { padding: 0 20px; gap: 14px; } header h1 span { display: none; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Inkling Keys Studio <span>· reads what you type from your hands</span></h1>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3.2" fill="none" stroke="#000" stroke-width="1.7"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>Inkling Keys <span>Studio</span></h1>
   <div class="pills">
     <span class="pill" id="pCam">camera off</span>
     <span class="pill" id="pHands">hands: –</span>
@@ -73,6 +96,11 @@
     <span class="pill" id="pInk">Inkling idle</span>
   </div>
 </header>
+<div class="intro">
+  <p class="lab">Studio</p>
+  <h2>Type. We only watch your hands.</h2>
+  <p>Calibrate with a few sentences, then type anything. The blue line is what the camera alone thinks you typed.</p>
+</div>
 <main>
   <section>
     <div class="stage" id="stage">
@@ -114,18 +142,18 @@
         <input class="typebox" id="testInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="click here, type a sentence, press Enter" style="margin-top:10px">
       </div>
       <div class="step" id="tab-about">
-        <div class="muted" style="font-size:13px;line-height:1.6">
-          <p><b style="color:var(--text)">1. Hands.</b> MediaPipe tracks 21 points per hand in your browser. Nothing is uploaded except finished takes, which are saved locally by the studio server.</p>
-          <p><b style="color:var(--text)">2. Presses.</b> A press is a fingertip moving away from its resting pose relative to its own knuckle. The finger that moves most is the one that pressed.</p>
-          <p><b style="color:var(--text)">3. Letters.</b> The fingertip position is measured relative to your two index knuckles. A keyboard layout fitted during calibration turns each press into a best-guess letter. That's the amber line.</p>
-          <p><b style="color:var(--text)">4. Inkling.</b> The fine-tuned Inkling-2-Mini runs on a free Kaggle GPU because it's too big for this Mac. It rewrites the noisy letters into the sentence you most likely meant. Expect minutes, and longer if Kaggle queues the job.</p>
-          <p>In simulation, Inkling took 19%-wrong letter guesses to 15% and got a third of sentences exactly right. Real hands and webcams are messier, so the studio shows how it really does.</p>
+        <div class="muted about" style="line-height:1.6">
+          <p><b >1. Hands.</b> MediaPipe tracks 21 points per hand in your browser. Nothing is uploaded except finished takes, which are saved locally by the studio server.</p>
+          <p><b >2. Presses.</b> A press is a fingertip moving away from its resting pose relative to its own knuckle. The finger that moves most is the one that pressed.</p>
+          <p><b >3. Letters.</b> The fingertip position is measured relative to your two index knuckles. A keyboard layout fitted during calibration turns each press into a best-guess letter. That's the blue line.</p>
+          <p><b >4. Inkling.</b> The fine-tuned Inkling-2-Mini runs on a free Kaggle GPU because it's too big for this Mac. It rewrites the noisy letters into the sentence you most likely meant. Expect minutes, and longer if Kaggle queues the job.</p>
+          <p>In simulation, per-press guesses get about 19% of letters wrong; the full pipeline in the paper gets that down to 3.6%. Real hands and webcams are messier, so the studio shows how it really does.</p>
         </div>
       </div>
     </div>
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <b style="font-weight:600">Takes</b><span class="muted" id="takesNote"></span>
+        <b style="font-weight:500;font-size:17px">Takes</b><span class="muted" id="takesNote"></span>
         <button class="primary" id="askBtn" style="margin-left:auto" disabled>Ask Inkling</button>
       </div>
       <div class="takes" id="takes"><div class="muted">No takes yet.</div></div>

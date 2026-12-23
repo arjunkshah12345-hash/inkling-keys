@@ -55,7 +55,7 @@ function draw(hands) {
   const order = [...hands].sort((a, b) => a[5][0] - b[5][0]);
   order.forEach((lm, k) => {
     const isLeft = model.leftIsImageRight ? k === order.length - 1 && order.length === 2 : k === 0 && order.length === 2;
-    ctx.strokeStyle = ctx.fillStyle = order.length < 2 ? "#aaa" : isLeft ? "#f0b45a" : "#7aa7ff";
+    ctx.strokeStyle = ctx.fillStyle = order.length < 2 ? "#bbbbbb" : isLeft ? "#7f9cf5" : "#46c2d2";
     ctx.lineWidth = 2; ctx.globalAlpha = .8;
     for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(lm[a][0], lm[a][1]); ctx.lineTo(lm[b][0], lm[b][1]); ctx.stroke(); }
     for (const i of [4, 8, 12, 16, 20]) { ctx.beginPath(); ctx.arc(lm[i][0], lm[i][1], 4, 0, 7); ctx.fill(); }
