@@ -227,7 +227,8 @@ footer{border-top:1px solid var(--line)}
 @media (max-width:900px){
   .herorow,.pipegrid,.demogrid{grid-template-columns:1fr}
   .hero{padding-top:104px}
-  .stagewrap{min-height:400px;margin-top:36px}
+  .stagewrap{min-height:340px;margin-top:28px}
+  .readout .txt{font-size:24px}
   .scrollcue{display:none}
   .pipe{height:auto}
   .pipe .sticky{position:relative;height:auto;padding:16vh 0}
@@ -464,8 +465,8 @@ const cv=$('hands'),cx=cv.getContext('2d');let W=0,H=0;
 function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 size();addEventListener('resize',size);
 function handPts(hd,t){
-  const S=Math.min(H*.4,W*.16),mir=hd.h===0?-1:1;
-  const cxp=W/2+mir*Math.min(W*.21,S*1.6)+Math.sin(t/1900+hd.h*2)*4,cyp=H*.97+Math.cos(t/2300+hd.h)*3;
+  const narrow=W<640,S=narrow?Math.min(W*.2,H*.32):Math.min(H*.4,W*.16),mir=hd.h===0?-1:1;
+  const cxp=W/2+mir*(narrow?W*.25:Math.min(W*.21,S*1.6))+Math.sin(t/1900+hd.h*2)*4,cyp=H*.97+Math.cos(t/2300+hd.h)*3;
   const P=(x,y)=>[cxp+mir*x*S,cyp+y*S];
   const fingers=FING.map((F,i)=>{
     const ext=hd.press[i]*(hd.row[i]===-1?.75:hd.row[i]===1?-.2:.35);
