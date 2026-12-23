@@ -1,6 +1,6 @@
 # Inkling Keys: reading typed text from hand motion alone
 
-Author: Arjun Shah. Paper: [`paper/paper.pdf`](paper/paper.pdf) (source `paper/paper.md`).
+Site: https://arjunkshah12345-hash.github.io/inkling-keys/ · Author: Arjun Shah. Paper: [`paper/paper.pdf`](paper/paper.pdf) (source `paper/paper.md`).
 
 A camera that sees only the hands, never the keyboard. A per-press classifier turns each detected finger press into a
 guessed letter; a fine-tuned Inkling-2-Mini (4-bit MoE, LoRA) corrects the noisy string into the typed sentence.
